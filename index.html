@@ -497,6 +497,27 @@ text=text.replace(/\n{2,}/g,'<br><br>');
 text=text.replace(/\n/g,'<br>');
 return text;
   }
+  async function generateClinical(){
+const topic=document.getElementById('clinicalTopic').value.trim();
+if(!topic)return;
+const result=document.getElementById('clinicalResult');
+const statusEl=document.getElementById('clinicalStatus');
+result.innerHTML='';
+statusEl.textContent='جارٍ إعداد الحالة السريرية...';
+
+const message=`Act as an expert nursing clinical educator. Analyze the following clinical case or topic: ${topic}. Organize your response into: 1. Case overview 2. Assessment data 3. Priority problems 4. Nursing diagnoses (NANDA-I) 5. SMART goals and planning 6. Nursing interventions with rationales 7. Evaluation 8. Patient education. Clearly distinguish educational guidance from actual clinical decisions.`;
+
+const {data,error}=await supabaseClient.functions.invoke('nursing-ai',{body:{message,history:[]}});
+
+if(error){
+statusEl.textContent='حدث خطأ أثناء إنشاء الحالة.';
+console.error(error);
+return;
+}
+
+statusEl.textContent='تم إنشاء الحالة السريرية.';
+result.innerHTML=formatReview(data?.reply||'لم تصل إجابة.');
+  }
 async function loadAdmin(){if(!isAdmin){status('adminStatus','غير مصرح لك بالدخول.');return;}status('adminStatus','جارٍ تحميل البيانات...');const {data:students,error}=await supabaseClient.from('students').select('*').order('created_at',{ascending:false});if(error){status('adminStatus',error.message);return;}const st=document.getElementById('studentsTable');st.innerHTML='';(students||[]).forEach(s=>{const tr=document.createElement('tr');tr.innerHTML='<td></td><td></td><td></td>';tr.children[0].textContent=s.full_name||'—';tr.children[1].textContent=s.id;tr.children[2].textContent=s.created_at?new Date(s.created_at).toLocaleString():'';st.appendChild(tr);});const {data:convs,error:ce}=await supabaseClient.from('conversations').select('*').order('created_at',{ascending:false});if(ce){status('adminStatus',ce.message);return;}const ct=document.getElementById('conversationsTable');ct.innerHTML='';(convs||[]).forEach(c=>{const tr=document.createElement('tr');const title=document.createElement('td');title.textContent=c.title||'محادثة';const student=document.createElement('td');student.textContent=c.student_id||'';const date=document.createElement('td');date.textContent=c.created_at?new Date(c.created_at).toLocaleString():'';const action=document.createElement('td');const b=document.createElement('button');b.className='primary';b.textContent='عرض الرسائل';b.onclick=()=>adminViewMessages(c.id);action.appendChild(b);tr.append(title,student,date,action);ct.appendChild(tr);});status('adminStatus','تم تحميل البيانات.');}
 async function adminViewMessages(conversationId){const {data,error}=await supabaseClient.from('messages').select('*').eq('conversation_id',conversationId).order('created_at',{ascending:true});if(error){status('adminStatus',error.message);return;}const tb=document.getElementById('messagesTable');tb.innerHTML='';(data||[]).forEach(m=>{const tr=document.createElement('tr');const role=document.createElement('td');role.textContent=m.role;const content=document.createElement('td');content.textContent=m.content;const date=document.createElement('td');date.textContent=m.created_at?new Date(m.created_at).toLocaleString():'';tr.append(role,content,date);tb.appendChild(tr);});}
 
