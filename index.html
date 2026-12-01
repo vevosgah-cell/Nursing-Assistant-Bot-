@@ -133,6 +133,19 @@
 </div>
 
   </section>
+  <section id="clinicalPage" class="content hidden">
+  <h2>حالات سريرية</h2>
+  <p class="muted">تدريب تفاعلي على تحليل الحالات السريرية وبناء الخطط التمريضية.</p>
+
+  <div class="card">
+    <h3>إنشاء حالة سريرية تدريبية</h3>
+    <p>اكتب الحالة أو الموضوع التمريضي الذي تريد التدرب عليه.</p>
+    <textarea id="clinicalTopic" rows="4" placeholder="مثلاً: مريض يعاني من Chest Pain"></textarea>
+    <button onclick="generateClinical()">إنشاء الحالة</button>
+    <div id="clinicalStatus" class="muted"></div>
+    <div id="clinicalResult"></div>
+  </div>
+  </section>
   <section id="weeklySchedule" class="content hidden">
   <h2>الجداول الأسبوعية</h2>
   <p class="muted">كلية التمريض / جامعة الكوت — المرحلة الرابعة — الفصل الدراسي الأول 2026-2027</p>
