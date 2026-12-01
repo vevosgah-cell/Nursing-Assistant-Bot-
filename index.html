@@ -121,8 +121,18 @@
   </div>
 </section>
   <section id="reviewPage" class="content hidden">
-  <h2>مراجعة وأسئلة</h2>
-  <p class="muted">مراجعة المعلومات التمريضية واختبارات تدريبية لتعزيز الفهم والاستعداد للامتحانات.</p>
+    <h2>مراجعة وأسئلة</h2>
+<p class="muted">مراجعة المعلومات التمريضية واختبارات تدريبية لتعزيز الفهم والاستعداد للامتحانات.</p>
+
+<div class="card">
+  <h3>إنشاء مراجعة تدريبية</h3>
+  <p>اكتب الموضوع التمريضي الذي تريد مراجعته.</p>
+  <textarea id="reviewTopic" rows="4" placeholder="مثلاً: Diabetes Mellitus"></textarea>
+  <button onclick="generateReview()">إنشاء المراجعة</button>
+  <div id="reviewStatus" class="muted"></div>
+  <div id="reviewResult"></div>
+</div>
+
   </section>
   <section id="weeklySchedule" class="content hidden">
   <h2>الجداول الأسبوعية</h2>
