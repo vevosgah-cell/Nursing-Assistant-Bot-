@@ -593,6 +593,98 @@ td{line-height:1.7}
   #chatPage .chatbar button{min-width:68px;padding:10px 13px}
 }
 
+
+/* Unified interior learning pages */
+#reviewPage>h2,#clinicalPage>h2,#weeklySchedule>h2,#nursingTools>h2,#lecturesPage>h2,#aboutPage>h2{
+  color:#173f55;
+  font-size:25px;
+  font-weight:850;
+  margin:4px 0 8px;
+}
+#reviewPage>.muted,#clinicalPage>.muted,#weeklySchedule>p.muted,#nursingTools>p.muted,#lecturesPage>p.muted{
+  display:block;
+  margin:0 0 20px;
+  padding:11px 14px;
+  border-right:3px solid #238b83;
+  border-radius:9px;
+  background:#eaf4f2;
+  color:#637c87;
+  line-height:1.8;
+}
+#reviewPage>.card,#clinicalPage>.card,#weeklySchedule>.card,#nursingTools>.card{
+  padding:23px;
+  margin:16px 0;
+  border:1px solid #e1ebee;
+  border-radius:18px;
+  background:linear-gradient(145deg,#fff,#fbfdfd);
+  box-shadow:0 7px 20px rgba(16,45,70,.05);
+}
+#reviewPage .card h3,#clinicalPage .card h3,#weeklySchedule .card h3,#nursingTools .card h3{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:#1b5260;
+  margin:0 0 10px;
+}
+#reviewPage textarea,#clinicalPage textarea,
+#lecturesPage select,#adminPage select,
+#adminPage input:not([type=file]){
+  width:100%;
+  box-sizing:border-box;
+  border:1px solid #dce7eb;
+  border-radius:12px;
+  padding:13px 14px;
+  background:#f9fcfc;
+  color:#1b3448;
+  font:inherit;
+  outline:none;
+}
+#reviewPage textarea:focus,#clinicalPage textarea:focus,
+#lecturesPage select:focus,#adminPage select:focus,
+#adminPage input:focus{
+  border-color:#238b83;
+  box-shadow:0 0 0 3px rgba(35,139,131,.10);
+}
+#reviewPage .card>button,#clinicalPage .card>button,
+#nursingTools .card>button{
+  min-height:45px;
+  margin-top:12px;
+  padding:11px 20px;
+  border-radius:12px;
+  background:linear-gradient(110deg,#238b83,#176f70);
+  color:#fff;
+  font:inherit;
+  border:0;
+  cursor:pointer;
+}
+#reviewResult,#clinicalResult{
+  margin-top:16px;
+  line-height:1.95;
+}
+#lecturesPage .authbox,#adminPage .authbox{
+  padding:20px;
+  border:1px solid #e1ebee;
+  border-radius:17px;
+  background:#fff;
+  box-shadow:0 6px 18px rgba(16,45,70,.045);
+}
+#lecturesList>*,#lecturesList .card{
+  border-radius:15px;
+}
+#aboutPage>.card{
+  margin:15px 0;
+  padding:22px;
+  border:1px solid #e1ebee;
+  border-radius:17px;
+  box-shadow:0 6px 18px rgba(16,45,70,.045);
+}
+#aboutPage>.card:not(:first-child) h3{color:#1b5260}
+@media(max-width:760px){
+  #reviewPage>h2,#clinicalPage>h2,#weeklySchedule>h2,#nursingTools>h2,#lecturesPage>h2,#aboutPage>h2{font-size:22px}
+  #reviewPage>.card,#clinicalPage>.card,#weeklySchedule>.card,#nursingTools>.card{padding:17px}
+  #lecturesPage .authbox,#adminPage .authbox{padding:15px}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
