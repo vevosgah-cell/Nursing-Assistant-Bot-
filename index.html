@@ -1433,6 +1433,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <input id="lectureDescription" placeholder="وصف المحاضرة (اختياري)">
 <input id="lectureFile" type="file" accept=".pdf,application/pdf">
 <button class="primary" onclick="uploadLecture()">رفع المحاضرة</button>
+<button id="indexExistingLecturesButton" class="primary" style="margin-top:8px;background:#245d70" onclick="indexExistingLectures()">فهرسة المحاضرات الحالية للمساعد</button>
 <div id="lectureStatus" class="status"></div>
 </div>
 </div><div id="adminStatus" class="status"></div></section>
@@ -1776,53 +1777,65 @@ if(!title||!group||!subject||!file){
 statusBox.textContent='يرجى إدخال العنوان واختيار المجموعة والمادة وملف PDF.';
 return;
 }
-
 if(file.type!=='application/pdf'){
 statusBox.textContent='يرجى اختيار ملف PDF فقط.';
 return;
 }
-
 if(!currentUser){
 statusBox.textContent='يرجى تسجيل الدخول أولاً.';
 return;
 }
-
 statusBox.textContent='جارٍ رفع المحاضرة...';
-
+let uploadedPath=null;
 try{
-
 const path=crypto.randomUUID()+'.pdf';
-
-const {error:uploadError}=await supabaseClient
-.storage.from('lectures')
-.upload(path,file);
-
+const {error:uploadError}=await supabaseClient.storage.from('lectures').upload(path,file);
 if(uploadError)throw uploadError;
-
-const {error:dbError}=await supabaseClient
-.from('lectures')
-.insert({
-title:title,
-subject:subject,
-group_name:group,
-subject_name:subject,
-description:description,
-file_path:path,
-uploaded_by:currentUser.id
-});
-
+uploadedPath=path;
+const {data:lecture,error:dbError}=await supabaseClient.from('lectures').insert({
+title:title,subject:subject,group_name:group,subject_name:subject,
+description:description,file_path:path,uploaded_by:currentUser.id
+}).select('id').single();
 if(dbError)throw dbError;
-
-statusBox.textContent='تم رفع المحاضرة بنجاح.';
-
+statusBox.textContent='تم رفع الملف. جارٍ استخراج النص وفهرسة الصفحات...';
+const {data:indexData,error:indexError}=await supabaseClient.functions.invoke('lecture-indexer',{body:{lectureId:lecture.id}});
+if(indexError||indexData?.error){
+statusBox.textContent='تم رفع المحاضرة، لكن تعذرت فهرستها الآن. يمكن للمشرف إعادة الفهرسة من لوحة الإدارة.';
+}else if(indexData?.ocrRequired){
+statusBox.textContent='تم رفع المحاضرة، لكن الملف يبدو ممسوحاً ضوئياً ويحتاج OCR قبل أن يتمكن المساعد من قراءة محتواه.';
+}else if(indexData?.failed){
+statusBox.textContent='تم رفع المحاضرة، لكن فهرسة محتواها لم تكتمل. يمكن إعادة المحاولة من لوحة الإدارة.';
+}else{
+statusBox.textContent='تم رفع المحاضرة واستخراج محتواها وفهرسة صفحاتها بنجاح. أصبحت متاحة للمساعد الذكي كمصدر إضافي.';
+}
 document.getElementById('lectureTitle').value='';
 document.getElementById('lectureDescription').value='';
 document.getElementById('lectureFile').value='';
-
 }catch(error){
-statusBox.textContent='حدث خطأ: '+error.message;
+statusBox.textContent='حدث خطأ: '+(error?.message||'تعذر رفع المحاضرة.');
+if(uploadedPath){
+await supabaseClient.storage.from('lectures').remove([uploadedPath]).catch(()=>{});
+}
+}
 }
 
+async function indexExistingLectures(){
+const button=document.getElementById('indexExistingLecturesButton');
+const statusBox=document.getElementById('lectureStatus');
+if(!currentUser){statusBox.textContent='يرجى تسجيل الدخول أولاً.';return;}
+button.disabled=true;
+button.textContent='جارٍ فهرسة المحاضرات...';
+statusBox.textContent='يتم الآن استخراج النصوص وفهرسة الصفحات. قد تستغرق العملية بعض الوقت حسب عدد الملفات وأحجامها.';
+try{
+const {data,error}=await supabaseClient.functions.invoke('lecture-indexer',{body:{reindexAll:true}});
+if(error||data?.error)throw new Error(data?.error||error?.message||'تعذرت الفهرسة.');
+statusBox.textContent='اكتملت العملية: '+data.indexed+' محاضرة مفهرسة، '+data.ocrRequired+' تحتاج OCR، '+data.failed+' تعذرت فهرستها.';
+}catch(error){
+statusBox.textContent='تعذرت فهرسة المحاضرات: '+(error?.message||'خطأ غير معروف.');
+}finally{
+button.disabled=false;
+button.textContent='فهرسة المحاضرات الحالية للمساعد';
+}
 }
 
   function updateLectureSubjects(){
