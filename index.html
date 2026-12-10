@@ -1190,6 +1190,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   #home .card p{padding-right:46px}
 }
 
+
+/* Lecture explanation panel */
+.lecture-explanation{margin-top:16px;padding:18px;border:1px solid #d7e8e5;border-right:4px solid #238b83;border-radius:14px;background:#f7fbfa;line-height:1.9;overflow-wrap:anywhere}
+.lecture-explanation h2,.lecture-explanation h3,.lecture-explanation h4{color:#176f70;margin:16px 0 8px}
+.lecture-explanation p{margin:8px 0}
+.lecture-explanation ul,.lecture-explanation ol{padding-right:24px}
+.lecture-explanation .md-table-wrap{overflow-x:auto}
+.lecture-explanation.hidden{display:none!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -1978,7 +1986,15 @@ button.textContent='تحميل المحاضرة';
 
 };
 
-card.append(title,subjectText,description,button);
+const explainButton=document.createElement('button');
+explainButton.className='primary';
+explainButton.style.marginRight='8px';
+explainButton.style.background='linear-gradient(135deg,#174d68,#238b83)';
+explainButton.textContent='شرح المحاضرة';
+const explanationResult=document.createElement('div');
+explanationResult.className='lecture-explanation hidden';
+explainButton.onclick=()=>explainLecture(lecture,explainButton,explanationResult);
+card.append(title,subjectText,description,button,explainButton,explanationResult);
 list.appendChild(card);
 
 }
@@ -1992,6 +2008,34 @@ status.textContent='حدث خطأ: '+error.message;
 }
 
   }
+
+  async function explainLecture(lecture,button,result){
+if(!currentUser){
+status('lecturesStatus','سجّل الدخول أولاً لشرح المحاضرات.');
+return;
+}
+button.disabled=true;
+button.textContent='جارٍ إعداد الشرح...';
+result.classList.remove('hidden');
+result.innerHTML='<p class="muted">يتم استرجاع محتوى المحاضرة وتجهيز شرح علمي مرتب، قد يستغرق ذلك قليلاً...</p>';
+const message='اشرح المحاضرة بعنوان: "'+lecture.title+'". اشرح محتواها بالتسلسل وبالتفصيل لطالب تمريض، مع توضيح المصطلحات والمفاهيم والآليات والأهمية السريرية والتطبيقات التمريضية، ولا تكتفِ بملخص قصير. استخدم عناوين ونقاط وأمثلة تعليمية، واذكر أرقام الصفحات التي استندت إليها.';
+try{
+const {data,error}=await supabaseClient.functions.invoke('nursing-ai',{body:{message,history:[],lectureExplanation:true}});
+if(error){
+let detail=error.message||'تعذر إنشاء الشرح.';
+try{if(error.context){const body=await error.context.clone().json();detail=body.error||detail;}}catch(e){}
+result.textContent='تعذر شرح المحاضرة: '+detail;
+return;
+}
+const reply=data?.reply||'لم يصل شرح من المساعد.';
+result.innerHTML=formatReview(String(reply));
+}catch(error){
+result.textContent='حدث خطأ أثناء شرح المحاضرة: '+error.message;
+}finally{
+button.disabled=false;
+button.textContent='إعادة شرح المحاضرة';
+}
+}
 
   supabaseClient.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){document.getElementById('passwordRecoveryBox').classList.remove('hidden');document.getElementById('authbox').classList.add('hidden');}currentUser=session?.user||null;setTimeout(()=>updateAccountUI(),0);});refreshSession();
   function calculateBMI(){
