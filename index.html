@@ -1195,7 +1195,7 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_K
 let currentConversation=null;let currentUser=null;let isAdmin=false;
 function show(id,button){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.getElementById('pageTitle').textContent=id==='home'?'الرئيسية':id==='chatPage'?'المحادثة':'لوحة الإدارة';document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');}
 function status(id,msg){document.getElementById(id).textContent=msg||'';}
-async function signup(){const name=document.getElementById('fullName').value.trim(),email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;if(!name||!email||!password){status('authStatus','يرجى إدخال الاسم والبريد وكلمة المرور.');return;}if(password.length<8){status('authStatus','كلمة المرور يجب أن تكون 8 أحرف على الأقل.');return;}status('authStatus','جارٍ إرسال طلب التسجيل...');const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{full_name:name}}});if(error){status('authStatus',error.message);return;}status('authStatus','تم استلام طلبك بنجاح. سيظهر في لوحة الإدارة بانتظار موافقة المشرف. بعد الموافقة يمكنك تسجيل الدخول.');}
+async function signup(){const name=document.getElementById('fullName').value.trim(),email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;if(!name||!email||!password){status('authStatus','يرجى إدخال الاسم والبريد وكلمة المرور.');return;}if(password.length<8){status('authStatus','كلمة المرور يجب أن تكون 8 أحرف على الأقل.');return;}status('authStatus','جارٍ إرسال طلب التسجيل...');const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{full_name:name}}});if(error){status('authStatus',error.message);return;}if(data.session){await supabaseClient.auth.signOut();}status('authStatus','تم استلام طلبك بنجاح. سيظهر في لوحة الإدارة بانتظار موافقة المشرف. بعد الموافقة يمكنك تسجيل الدخول.');}
 async function login(){const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;if(!email||!password){status('authStatus','أدخل البريد وكلمة المرور.');return;}status('authStatus','جارٍ تسجيل الدخول...');const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error){status('authStatus',error.message);return;}const {data:student,error:studentError}=await supabaseClient.from('students').select('approval_status').eq('id',data.user.id).maybeSingle();if(studentError||!student||student.approval_status!=='approved'){await supabaseClient.auth.signOut();currentUser=null;isAdmin=false;updateAccountUI();status('authStatus',student?.approval_status==='rejected'?'تم رفض طلب التسجيل. راجع إدارة الموقع.':'حسابك بانتظار موافقة المشرف.');return;}status('authStatus','تم تسجيل الدخول بنجاح.');await refreshSession();}
 async function logout(){await supabaseClient.auth.signOut();currentUser=null;isAdmin=false;currentConversation=null;updateAccountUI();show('home');status('authStatus','تم تسجيل الخروج.');}
 async function refreshSession(){const {data:{session}}=await supabaseClient.auth.getSession();currentUser=session?.user||null;updateAccountUI();}
@@ -1209,6 +1209,16 @@ async function updateAccountUI(){
       .select('full_name,approval_status')
       .eq('id',currentUser.id)
       .maybeSingle();
+
+    if(student?.approval_status!=='approved'){
+      await supabaseClient.auth.signOut();
+      currentUser=null;isAdmin=false;
+      document.getElementById('authbox').classList.remove('hidden');
+      document.getElementById('profileBox').classList.add('hidden');
+      document.getElementById('adminNav').classList.add('hidden');
+      status('authStatus','حسابك بانتظار موافقة المشرف.');
+      return;
+    }
 
     document.getElementById('accountName').textContent='مرحباً '+(student?.full_name||currentUser.email);
     document.getElementById('accountEmail').textContent=currentUser.email;
