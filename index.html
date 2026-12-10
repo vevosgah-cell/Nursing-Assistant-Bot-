@@ -685,6 +685,114 @@ td{line-height:1.7}
   #lecturesPage .authbox,#adminPage .authbox{padding:15px}
 }
 
+
+/* Professional header and admin dashboard finish */
+.top{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  padding:18px 26px;
+  background:linear-gradient(110deg,#ffffff 0%,#f7fbfb 100%);
+  border-bottom:1px solid #e4ecef;
+}
+.top h2{
+  margin:0;
+  color:#173f55;
+  font-size:23px;
+  font-weight:850;
+}
+.top .tag{
+  display:inline-flex;
+  align-items:center;
+  padding:9px 14px;
+  border:1px solid #dcece8;
+  border-radius:999px;
+  background:#eaf5f2;
+  color:#327a72;
+  font-size:12px;
+  line-height:1.6;
+}
+#adminPage>h2{
+  color:#173f55;
+  font-size:24px;
+  font-weight:850;
+  margin:4px 0 8px;
+}
+#adminPage>p.muted{
+  padding:11px 14px;
+  margin:0 0 20px;
+  border-right:3px solid #238b83;
+  border-radius:9px;
+  background:#eaf4f2;
+  line-height:1.8;
+}
+#adminPage .section{
+  margin:18px 0 24px;
+  padding:18px;
+  border:1px solid #e1ebee;
+  border-radius:18px;
+  background:linear-gradient(145deg,#fff,#fbfdfd);
+  box-shadow:0 7px 20px rgba(16,45,70,.045);
+}
+#adminPage .section>h3{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:0 0 14px;
+  color:#1b5260;
+  font-size:17px;
+  font-weight:800;
+}
+#adminPage .section>h3:before{
+  content:"";
+  display:inline-block;
+  width:5px;
+  height:22px;
+  border-radius:5px;
+  background:linear-gradient(#238b83,#d7bd82);
+}
+#adminPage .section>div[style*="overflow"]{
+  border:1px solid #e5edef;
+  border-radius:12px;
+  background:#fff;
+}
+#adminPage table{
+  margin:0;
+  min-width:560px;
+  border-radius:12px;
+  box-shadow:none;
+}
+#adminPage th{
+  padding:14px;
+  background:#edf5f4;
+  color:#1b5260;
+  white-space:nowrap;
+}
+#adminPage td{
+  padding:13px 14px;
+  color:#536c78;
+  border-bottom:1px solid #edf1f2;
+}
+#adminPage tr:last-child td{border-bottom:0}
+#adminPage .section .authbox{
+  margin:0;
+  box-shadow:none;
+}
+@media(max-width:760px){
+  .top{
+    padding:14px 16px;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:7px;
+  }
+  .top h2{font-size:20px}
+  .top .tag{font-size:11px}
+  #adminPage .section{padding:14px;margin:14px 0 18px}
+  #adminPage .section>h3{font-size:15px}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
