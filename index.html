@@ -262,6 +262,39 @@ body{
   margin-top:14px;
   line-height:1.9;
 } 
+
+/* Refined home interface */
+.content{width:100%}
+#home>.welcome{margin-bottom:26px}
+#home>.cards{margin-top:22px}
+#home .card{position:relative;min-height:142px;cursor:default;overflow:hidden}
+#home .card[onclick]{cursor:pointer}
+#home .card h3{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+#home .card h3:before{content:"✚";display:inline-grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:#e8f4f2;color:#238b83;font-size:18px}
+#home .card:nth-child(2) h3:before{content:"✓"}
+#home .card:nth-child(3) h3:before{content:"♡"}
+#home .card:nth-child(4) h3:before{content:"▦"}
+#home .card:nth-child(5) h3:before{content:"＋"}
+#home .card:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(90deg,#238b83,#d7bd82);opacity:0;transition:opacity .2s ease}
+#home .card:hover:after{opacity:1}
+#home .card p{line-height:1.9}
+.welcome{margin-bottom:24px}
+.welcome:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 15% 15%,rgba(255,255,255,.12),transparent 32%);z-index:0;pointer-events:none}
+.brand-title{font-size:20px;letter-spacing:.2px}
+.brand-ar{font-size:15px;color:#d9eeec;font-weight:650;margin-top:3px}
+@media(max-width:760px){
+ #home>.welcome{align-items:center;min-height:205px}
+ #home .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ #home .card{padding:16px;min-height:132px}
+ #home .card h3{font-size:14px}
+ #home .card p{font-size:12px}
+}
+@media(max-width:420px){
+ #home .cards{grid-template-columns:1fr}
+ #home>.welcome{align-items:flex-start}
+ .welcome-logo{width:72px;height:72px}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -283,7 +316,7 @@ body{
   <img src="department-logo.png" alt="شعار كلية التمريض" class="welcome-logo">
   <div class="welcome-symbol">✚</div>
 </div>
-<img src="department-logo.png" alt="Department Logo" style="width:90px;height:auto;position:absolute;top:15px;left:15px;"><h1>مرحباً بك في Nursing Assistant | مساعد التمريض</h1><p>مساعد تعليمي لدعم طلبة التمريض في الدراسة والفهم والمراجعة.</p></div>
+
 <div id="authbox" class="authbox"><h3>حساب الطالب</h3><p class="muted">أنشئ حساباً جديداً أو سجّل دخولك.</p><input id="fullName" placeholder="الاسم الكامل" autocomplete="name"><input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="email"><input id="password" type="password" placeholder="كلمة المرور"><div class="actions"><button class="primary" onclick="signup()">إنشاء حساب</button><button class="primary" onclick="login()">تسجيل الدخول</button></div><div id="authStatus" class="status"></div></div>
 <div id="profileBox" class="authbox hidden"><h3 id="accountName">أنت مسجل الدخول</h3><p id="accountEmail" class="muted"></p><div class="actions"><button class="primary logout" onclick="logout()">تسجيل الخروج</button><button class="primary" onclick="show('chatPage')">ابدأ المحادثة</button>
 <button class="primary" onclick="show('lecturesPage');loadLectures()">المحاضرات الدراسية</button></div></div>
