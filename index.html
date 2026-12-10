@@ -496,6 +496,103 @@ td{line-height:1.7}
   #profileBox .actions button{flex:1 1 145px;font-size:13px}
 }
 
+
+/* Premium nursing chat interface styling */
+#chatPage>div:first-child{
+  align-items:center;
+  padding:13px;
+  margin-bottom:16px!important;
+  background:#fff;
+  border:1px solid #e3ecef;
+  border-radius:16px;
+  box-shadow:0 5px 16px rgba(16,45,70,.045);
+}
+#chatPage>div:first-child select{
+  min-width:150px;
+  min-height:43px;
+  color:#23475a;
+  font:inherit;
+  background:#f9fcfc;
+}
+#chatPage>div:first-child button{
+  min-height:43px;
+  padding:10px 14px;
+  font-size:13px;
+}
+#chatPage .chat{
+  min-height:62vh;
+  border:1px solid #dfe9ed;
+  border-radius:20px;
+  background:#fbfdfd;
+  box-shadow:0 10px 28px rgba(16,45,70,.07);
+}
+#chatPage .chatbody{
+  padding:22px;
+  background:
+    radial-gradient(circle at 10% 10%,rgba(35,139,131,.045),transparent 28%),
+    #fbfdfd;
+}
+#chatPage .msg{
+  position:relative;
+  max-width:min(82%,720px);
+  padding:14px 17px;
+  margin:15px 0;
+  font-size:14px;
+  line-height:1.95;
+  border:1px solid #e3ecef;
+  box-shadow:0 3px 10px rgba(16,45,70,.035);
+}
+#chatPage .bot{
+  margin-left:auto;
+  margin-right:0;
+  background:#fff;
+  border-right:3px solid #238b83;
+  border-radius:15px 15px 5px 15px;
+}
+#chatPage .student{
+  margin-right:auto;
+  margin-left:0;
+  background:#eaf2f8;
+  border-left:3px solid #547b98;
+  border-radius:15px 15px 15px 5px;
+}
+#chatPage .chatbar{
+  align-items:center;
+  padding:13px;
+  gap:9px;
+  background:#fff;
+  border-top:1px solid #e4ecef;
+}
+#chatPage .chatbar input{
+  min-height:48px;
+  min-width:0;
+  background:#f8fbfc;
+  border:1px solid #dce7eb;
+  border-radius:13px;
+  padding:12px 15px;
+  outline:none;
+}
+#chatPage .chatbar input:focus{
+  border-color:#238b83;
+  box-shadow:0 0 0 3px rgba(35,139,131,.10);
+}
+#chatPage .chatbar button{
+  min-height:48px;
+  min-width:82px;
+  border-radius:13px;
+}
+#chatPage #chatStatus{padding:3px 8px;color:#59717e}
+@media(max-width:760px){
+  #chatPage>div:first-child{gap:8px;padding:10px}
+  #chatPage>div:first-child button{flex:1 1 calc(50% - 8px);font-size:12px}
+  #chatPage>div:first-child select{flex:1 1 100%;order:-1}
+  #chatPage .chat{min-height:64vh;border-radius:16px}
+  #chatPage .chatbody{padding:14px}
+  #chatPage .msg{max-width:92%;font-size:13px;padding:12px 13px}
+  #chatPage .chatbar{padding:10px}
+  #chatPage .chatbar button{min-width:68px;padding:10px 13px}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
