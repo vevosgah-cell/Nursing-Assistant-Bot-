@@ -5,7 +5,18 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nursing Assistant | مساعد التمريض</title>
 <style>
-:root{--navy:#123047;--teal:#2b827b;--bg:#f4f7f8;--ink:#203442;--muted:#748491;--line:#e3eaee;--white:#fff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}.app{min-height:100vh;display:flex}.side{width:250px;background:var(--navy);color:white;padding:25px 18px;display:flex;flex-direction:column;gap:24px}.brand{font-size:21px;font-weight:750}.brand small{display:block;font-size:12px;color:#bdd4df;font-weight:400;margin-top:6px}.nav button{width:100%;text-align:right;background:transparent;border:0;color:#dbe8ef;padding:13px;border-radius:10px;margin:4px 0;font:inherit;cursor:pointer}.nav button.active,.nav button:hover{background:#23475e;color:white}.main{flex:1;min-width:0}.top{display:flex;justify-content:space-between;align-items:center;padding:20px 28px;background:white;border-bottom:1px solid var(--line)}.top h2{margin:0;font-size:20px}.tag{font-size:12px;color:var(--teal);background:#e6f4f1;padding:6px 10px;border-radius:20px}.content{padding:28px;max-width:1100px;margin:auto}.welcome{background:linear-gradient(120deg,#123047,#2b827b);color:white;padding:28px;border-radius:18px;margin-bottom:22px}.welcome h1{margin:0 0 10px;font-size:26px}.welcome p{margin:0;color:#dceef0}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:20px}.card h3{font-size:15px;margin:0 0 10px}.card p{color:var(--muted);font-size:14px;margin:0;line-height:1.7}.chat{display:flex;flex-direction:column;min-height:55vh;background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden}.chatbody{padding:20px;flex:1;overflow-y:auto}.msg{max-width:80%;padding:13px 15px;border-radius:13px;line-height:1.7;margin:12px 0;white-space:pre-wrap}.bot{background:#eaf4f3}.student{background:#eaf0f8;margin-right:auto}.chatbar{display:flex;gap:10px;border-top:1px solid var(--line);padding:14px}.chatbar input{flex:1;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}.primary{background:var(--teal);color:white;border:0;border-radius:12px;padding:12px 18px;font:inherit;cursor:pointer}.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}table{width:100%;border-collapse:collapse;background:white;border-radius:14px;overflow:hidden}th,td{text-align:right;padding:13px;border-bottom:1px solid var(--line);font-size:14px}th{background:#f0f5f6}.note{margin-top:20px;padding:14px;background:#fff8e9;border:1px solid #f1e3c3;border-radius:12px;font-size:13px;color:#735b27;line-height:1.6}.authbox{background:white;border:1px solid var(--line);padding:22px;border-radius:16px;margin-bottom:22px}.authbox input{display:block;width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;margin:10px 0;font:inherit}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.status{margin-top:12px;font-size:14px;line-height:1.7}.logout{background:#8d4141}.section{margin-top:18px}.section h3{margin-bottom:12px}
+:root{--navy:#123047;--teal:#2b827b;--bg:#f4f7f8;--ink:#203442;--muted:#748491;--line:#e3eaee;--white:#fff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}.app{min-height:100vh;display:flex}.side{width:250px;background:var(--navy);color:white;padding:25px 18px;display:flex;flex-direction:column;gap:24px}.brand{font-size:21px;font-weight:750}.brand small{display:block;font-size:12px;color:#bdd4df;font-weight:400;margin-top:6px}.nav button{width:100%;text-align:right;background:transparent;border:0;color:#dbe8ef;padding:13px;border-radius:10px;margin:4px 0;font:inherit;cursor:pointer}.nav button.active,.nav button:hover{background:#23475e;color:white}.main{flex:1;min-width:0}.top{display:flex;justify-content:space-between;align-items:center;padding:20px 28px;background:white;border-bottom:1px solid var(--line)}.top h2{margin:0;font-size:20px}.tag{font-size:12px;color:var(--teal);background:#e6f4f1;padding:6px 10px;border-radius:20px}.content{padding:28px;max-width:1100px;margin:auto}.welcome{background:linear-gradient(120deg,#123047,#2b827b);color:white;padding:28px;border-radius:18px;margin-bottom:22px}.welcome h1{margin:0 0 10px;font-size:26px}.welcome p{margin:0;color:#dceef0}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:20px}.card h3{font-size:15px;margin:0 0 10px}.card p{color:var(--muted);font-size:14px;margin:0;line-height:1.7}.chat{display:flex;flex-direction:column;min-height:55vh;background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden}.chatbody{padding:20px;flex:1;overflow-y:auto}.msg{max-width:80%;padding:13px 15px;border-radius:13px;line-height:1.7;margin:12px 0;white-space:pre-wrap}
+.msg.bot{max-width:94%;background:#f0f7f7;border:1px solid #dcebea;color:#18364a;white-space:normal;line-height:1.85}
+.msg.bot h2,.msg.bot h3,.msg.bot h4{color:#176f70;margin:16px 0 8px;line-height:1.45;font-weight:800}
+.msg.bot h2{font-size:20px;border-bottom:2px solid #d5e9e7;padding-bottom:7px}
+.msg.bot h3{font-size:17px}
+.msg.bot h4{font-size:15px}
+.msg.bot p{margin:7px 0}
+.msg.bot ul,.msg.bot ol{padding-right:24px;padding-left:24px;margin:8px 0}
+.msg.bot li{margin:5px 0}
+.msg.bot strong{color:#145e61;font-weight:800}
+.msg.bot code{background:#e2eeee;padding:2px 5px;border-radius:5px}
+.bot{background:#eaf4f3}.student{background:#eaf0f8;margin-right:auto}.chatbar{display:flex;gap:10px;border-top:1px solid var(--line);padding:14px}.chatbar input{flex:1;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}.primary{background:var(--teal);color:white;border:0;border-radius:12px;padding:12px 18px;font:inherit;cursor:pointer}.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}table{width:100%;border-collapse:collapse;background:white;border-radius:14px;overflow:hidden}th,td{text-align:right;padding:13px;border-bottom:1px solid var(--line);font-size:14px}th{background:#f0f5f6}.note{margin-top:20px;padding:14px;background:#fff8e9;border:1px solid #f1e3c3;border-radius:12px;font-size:13px;color:#735b27;line-height:1.6}.authbox{background:white;border:1px solid var(--line);padding:22px;border-radius:16px;margin-bottom:22px}.authbox input{display:block;width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;margin:10px 0;font:inherit}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.status{margin-top:12px;font-size:14px;line-height:1.7}.logout{background:#8d4141}.section{margin-top:18px}.section h3{margin-bottom:12px}
   
 /* Nursing Assistant - New Visual Identity */
 
@@ -1418,7 +1429,13 @@ async function deleteConversation(){
 }
 
   async function loadMessages(id){if(!id){currentConversation=null;return;}currentConversation=id;if(!currentUser)return;const {data,error}=await supabaseClient.from('messages').select('*').eq('conversation_id',id).order('created_at',{ascending:true});if(error){status('chatStatus',error.message);return;}const body=document.getElementById('chatBody');body.innerHTML='';(data||[]).forEach(m=>appendMessage(m.role,m.content));}
-function appendMessage(role,content){const body=document.getElementById('chatBody'),div=document.createElement('div');div.className='msg '+(role==='user'?'student':'bot');div.textContent=content;body.appendChild(div);body.scrollTop=body.scrollHeight;}
+function appendMessage(role,content){
+const body=document.getElementById('chatBody'),div=document.createElement('div');
+div.className='msg '+(role==='user'?'student':'bot');
+if(role==='assistant'){div.innerHTML=formatReview(String(content||''));}
+else{div.textContent=content;}
+body.appendChild(div);body.scrollTop=body.scrollHeight;
+}
 async function sendMessage(){
 if(!currentUser){show('home');status('authStatus','سجّل الدخول أولاً.');return;}
 const input=document.getElementById('chatInput'),content=input.value.trim();
@@ -1480,16 +1497,26 @@ statusEl.textContent='تم إنشاء المراجعة.';
 result.innerHTML=formatReview(data?.reply||'لم تصل إجابة.');
   }
   function formatReview(text){
-text=text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-text=text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
-text=text.replace(/^### (.*)$/gm,'<h4>$1</h4>');
-text=text.replace(/^## (.*)$/gm,'<h3>$1</h3>');
-text=text.replace(/^# (.*)$/gm,'<h2>$1</h2>');
-text=text.replace(/^\- (.*)$/gm,'<li>$1</li>');
-text=text.replace(/(<li>.*<\/li>\n?)+/g,'<ul>$&</ul>');
-text=text.replace(/\n{2,}/g,'<br><br>');
-text=text.replace(/\n/g,'<br>');
-return text;
+const escapeHtml=value=>value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const inline=value=>escapeHtml(value)
+.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+.replace(/\*(.*?)\*/g,'<em>$1</em>')
+.replace(/`([^`]+)`/g,'<code>$1</code>');
+const lines=String(text||'').replace(/\r/g,'').split('\n');
+let html='',listType='';
+const closeList=()=>{if(listType){html+=listType==='ol'?'</ol>':'</ul>';listType='';}};
+for(const raw of lines){
+const line=raw.trim();
+if(!line){closeList();continue;}
+let m;
+if((m=line.match(/^(#{1,3})\s+(.+)$/))){closeList();const level=m[1].length+1;html+='<h'+level+'>'+inline(m[2])+'</h'+level+'>';continue;}
+if((m=line.match(/^[-*•]\s+(.+)$/))){if(listType!=='ul'){closeList();html+='<ul>';listType='ul';}html+='<li>'+inline(m[1])+'</li>';continue;}
+if((m=line.match(/^\d+[.)]\s+(.+)$/))){if(listType!=='ol'){closeList();html+='<ol>';listType='ol';}html+='<li>'+inline(m[1])+'</li>';continue;}
+closeList();
+html+='<p>'+inline(line)+'</p>';
+}
+closeList();
+return html;
   }
   async function generateClinical(){
 const topic=document.getElementById('clinicalTopic').value.trim();
