@@ -440,6 +440,62 @@ td{line-height:1.7}
   #home .card p{padding-right:0}
 }
 
+
+/* Refined student account panel */
+#profileBox{
+  position:relative;
+  overflow:hidden;
+  padding:27px 28px;
+  border:1px solid #e0eceb;
+  border-right:4px solid #238b83;
+  border-radius:20px;
+  background:linear-gradient(115deg,#ffffff 0%,#f8fcfb 72%,#edf7f5 100%);
+  box-shadow:0 8px 23px rgba(16,45,70,.055);
+}
+#profileBox:after{
+  content:"✚";
+  position:absolute;
+  left:24px;
+  top:8px;
+  font-size:100px;
+  line-height:1;
+  font-weight:800;
+  color:rgba(35,139,131,.045);
+  pointer-events:none;
+}
+#profileBox h3{
+  position:relative;
+  z-index:1;
+  margin:0 0 9px;
+  color:#173f55;
+  font-size:22px;
+  font-weight:850;
+}
+#profileBox>p{
+  position:relative;
+  z-index:1;
+  margin:0;
+  font-size:14px;
+  color:#7a8b94;
+}
+#profileBox .actions{
+  position:relative;
+  z-index:1;
+  margin-top:20px;
+  gap:10px;
+}
+#profileBox .actions button{
+  min-height:48px;
+  padding:12px 20px;
+  border-radius:12px;
+}
+@media(max-width:760px){
+  #profileBox{padding:22px 18px}
+  #profileBox h3{font-size:19px}
+  #profileBox .actions{gap:8px}
+  #profileBox .actions button{flex:1 1 145px;font-size:13px}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
