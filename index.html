@@ -793,6 +793,89 @@ td{line-height:1.7}
   #adminPage .section>h3{font-size:15px}
 }
 
+
+/* Final form and sign-in visual refinement */
+#authbox{
+  position:relative;
+  overflow:hidden;
+  padding:25px 26px;
+  border:1px solid #dfeae9;
+  border-radius:19px;
+  background:linear-gradient(135deg,#fff 0%,#f8fcfb 100%);
+  box-shadow:0 8px 24px rgba(16,45,70,.055);
+}
+#authbox:before{
+  content:"";
+  position:absolute;
+  top:0;right:0;left:0;height:4px;
+  background:linear-gradient(90deg,#d7bd82,#238b83,#173f55);
+}
+#authbox h3{color:#173f55;font-size:20px;font-weight:850;margin:0 0 7px}
+#authbox>p{margin:0 0 15px;line-height:1.8}
+#authbox input{
+  display:block;
+  width:100%;
+  box-sizing:border-box;
+  min-height:48px;
+  margin:11px 0;
+  padding:12px 15px;
+  border:1px solid #dce7eb;
+  border-radius:12px;
+  background:#fbfdfd;
+  color:#203b4b;
+  font:inherit;
+  transition:border-color .2s,box-shadow .2s,background .2s;
+}
+#authbox input:focus{
+  outline:none;
+  border-color:#238b83;
+  background:#fff;
+  box-shadow:0 0 0 3px rgba(35,139,131,.11);
+}
+#authbox .actions{gap:10px;margin-top:15px}
+#authbox .actions button{
+  flex:1 1 160px;
+  min-height:47px;
+  padding:11px 17px;
+  border-radius:12px;
+  font-weight:750;
+  transition:transform .18s,filter .18s,box-shadow .18s;
+}
+#authbox .actions button:hover{filter:brightness(1.04);box-shadow:0 5px 13px rgba(16,45,70,.10)}
+#authbox .actions button:active{transform:scale(.98)}
+#authStatus{padding:7px 2px;line-height:1.8}
+#lecturesPage .authbox{
+  border-top:3px solid #238b83;
+}
+#lecturesPage .authbox label{
+  display:block;
+  margin:8px 0 5px;
+  color:#315568;
+  font-size:13px;
+  font-weight:750;
+}
+#lecturesPage .authbox select{
+  min-height:47px;
+  border-radius:12px;
+  background:#fbfdfd;
+}
+#adminPage .authbox input[type="file"]{
+  max-width:100%;
+  padding:10px;
+  border:1px dashed #b8cfce;
+  border-radius:12px;
+  background:#f8fbfa;
+}
+.content button:focus-visible,.nav button:focus-visible{
+  outline:3px solid rgba(35,139,131,.30);
+  outline-offset:2px;
+}
+@media(max-width:760px){
+  #authbox{padding:22px 17px}
+  #authbox h3{font-size:18px}
+  #authbox .actions button{flex-basis:100%}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
