@@ -361,6 +361,42 @@ td{line-height:1.7}
  .actions button{flex:1}
 }
 
+
+/* Compact responsive navigation refinement */
+@media(max-width:760px){
+  .side{
+    width:100%;
+    padding:13px 16px 10px;
+    gap:10px;
+  }
+  .nav{
+    display:flex;
+    flex-direction:row !important;
+    flex-wrap:nowrap;
+    gap:7px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    padding:2px 0 7px;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  .nav::-webkit-scrollbar{display:none}
+  .nav button{
+    flex:0 0 auto;
+    width:auto;
+    min-height:40px;
+    white-space:nowrap;
+    padding:9px 13px;
+  }
+  .side>.muted{display:none}
+  .brand{padding-bottom:10px}
+}
+@media(max-width:420px){
+  .side{padding-inline:12px}
+  .nav button{font-size:12px;padding:8px 11px}
+  .content{padding:14px}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
