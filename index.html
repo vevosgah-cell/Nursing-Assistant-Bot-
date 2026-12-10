@@ -876,6 +876,115 @@ td{line-height:1.7}
   #authbox .actions button{flex-basis:100%}
 }
 
+
+/* Institutional about-page identity refinement */
+#aboutPage{max-width:1100px}
+#aboutPage>.card:first-child{
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  padding:42px 28px!important;
+  margin-bottom:20px;
+  border:1px solid rgba(215,189,130,.35);
+  border-radius:23px;
+  background:
+    radial-gradient(circle at 12% 15%,rgba(255,255,255,.13),transparent 28%),
+    linear-gradient(125deg,#102e45 0%,#174b5c 55%,#238b83 100%)!important;
+  box-shadow:0 14px 32px rgba(16,45,70,.13);
+}
+#aboutPage>.card:first-child:after{
+  content:"✚";
+  position:absolute;
+  z-index:-1;
+  left:24px;
+  bottom:-44px;
+  color:rgba(255,255,255,.065);
+  font-size:190px;
+  line-height:1;
+  pointer-events:none;
+}
+#aboutPage>.card:first-child h2{
+  font-size:30px;
+  font-weight:900;
+  letter-spacing:.3px;
+}
+#aboutPage>.card:first-child h3{
+  font-size:19px;
+  font-weight:750;
+  margin:8px 0 13px;
+}
+#aboutPage>.card:first-child p{
+  max-width:680px;
+  margin:0 auto;
+  color:#e1eff0;
+  font-size:14px;
+}
+#aboutPage>.card:not(:first-child){
+  position:relative;
+  overflow:hidden;
+  padding:23px 24px;
+  margin:14px 0;
+  border:1px solid #e2ecee;
+  border-radius:18px;
+  background:linear-gradient(145deg,#fff,#f9fcfc);
+  box-shadow:0 6px 18px rgba(16,45,70,.045);
+}
+#aboutPage>.card:not(:first-child) h3{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  margin:0 0 11px;
+  color:#1b5260;
+  font-size:17px;
+  font-weight:850;
+}
+#aboutPage>.card:not(:first-child) h3:before{
+  content:"";
+  width:5px;height:23px;
+  border-radius:5px;
+  background:linear-gradient(#238b83,#d7bd82);
+}
+#aboutPage>.card:not(:first-child) p{
+  color:#6c808a;
+  line-height:1.95;
+}
+#aboutPage>.card:nth-last-child(2){
+  text-align:center;
+  border-top:3px solid #238b83;
+  background:linear-gradient(135deg,#fff,#f1f8f6);
+}
+#aboutPage>.card:nth-last-child(2) h2{
+  margin:5px 0;
+  font-size:25px;
+  font-weight:900;
+}
+#aboutPage>.weekly-notice{
+  margin-top:18px;
+  padding:17px 19px;
+  border:1px solid #eadfbd;
+  border-right:4px solid #c7a96a;
+  border-radius:14px;
+  background:#fffaf0;
+  color:#78633a;
+  line-height:1.9;
+}
+@media(min-width:900px){
+  #aboutPage>.card:not(:first-child):not(:nth-last-child(2)){
+    display:inline-block;
+    vertical-align:top;
+    width:calc(33.333% - 34px);
+    min-height:155px;
+    margin:14px 7px;
+    box-sizing:border-box;
+  }
+}
+@media(max-width:760px){
+  #aboutPage>.card:first-child{padding:32px 18px!important;border-radius:18px}
+  #aboutPage>.card:first-child h2{font-size:25px}
+  #aboutPage>.card:first-child h3{font-size:16px}
+  #aboutPage>.card:not(:first-child){padding:19px 17px}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
