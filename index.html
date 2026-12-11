@@ -1200,6 +1200,17 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .lecture-explanation.hidden{display:none!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style id="questionBankStyles">
+.qb-panel{margin-bottom:18px}.qb-panel label{margin-top:13px}.qb-panel select{width:100%;margin-bottom:5px}
+.qb-question{border-right:4px solid #238b83}.qb-question h3{line-height:1.8}
+.qb-option{display:flex!important;align-items:flex-start;gap:10px;padding:11px 13px;margin:8px 0!important;border:1px solid #e2eaee;border-radius:11px;background:#fbfdfd;cursor:pointer;font-weight:500!important}
+.qb-option input{margin-top:5px;accent-color:#238b83;flex:0 0 auto}
+.qb-option span{line-height:1.7}
+.qb-result-summary{background:linear-gradient(120deg,#f2faf8,#fff);border-right:4px solid #238b83}
+.qb-score{font-size:25px;font-weight:850;color:#176d70}
+.qb-correct{color:#16804a;font-weight:800}.qb-wrong{color:#b43c45;font-weight:800}
+.qb-result-item{line-height:1.8}.qb-result-item p{margin:8px 0}
+</style>
 </head>
 <body>
 <div class="app"><aside class="side"><div class="brand">
@@ -1550,10 +1561,27 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   </section>
   <section id="questionBankPage" class="content hidden">
   <h2>بنك الأسئلة</h2>
-  <p class="muted">مساحة مخصصة لبنك أسئلة المحاضرات والأسئلة التقويمية والسنوات السابقة.</p>
-  <div class="card"><h3>بنك أسئلة المحاضرات</h3><p>سيُربط بكل محاضرة دراسية لعرض أسئلتها التدريبية.</p></div>
-  <div class="card"><h3>الأسئلة التقويمية والسنوات السابقة</h3><p>ستُنظّم الأسئلة حسب السنة الدراسية والمادة والدور الامتحاني.</p></div>
-  <div class="note">واجهة البنك قيد الإكمال؛ لم تُفعّل إضافة الأسئلة أو الاختبارات بعد.</div>
+  <p class="muted">اختبر معلوماتك بأسئلة المحاضرات أو راجع الأسئلة التقويمية والسنوات السابقة. تظهر الإجابات والتفسيرات بعد تسليم الاختبار فقط.</p>
+  <div class="card qb-panel">
+    <h3>بنك أسئلة المحاضرات</h3>
+    <p class="muted">اختر المجموعة والمادة ثم المحاضرة المطلوبة.</p>
+    <label>المجموعة الدراسية</label><select id="qbStudentGroup" onchange="updateBankStudentSubjects()"><option value="">اختر المجموعة</option><option value="community">تمريض صحة المجتمع</option><option value="mental">تمريض الصحة النفسية</option></select>
+    <label>المادة</label><select id="qbStudentSubject" onchange="loadBankLectures()"><option value="">اختر المادة</option></select>
+    <label>المحاضرة</label><select id="qbStudentLecture"><option value="">اختر المحاضرة</option></select>
+    <button class="primary" onclick="loadLectureBankQuiz()">عرض أسئلة المحاضرة</button>
+    <div id="qbLectureStatus" class="status"></div>
+  </div>
+  <div class="card qb-panel">
+    <h3>الأسئلة التقويمية والسنوات السابقة</h3>
+    <p class="muted">حدد السنة الدراسية والمادة والدور الامتحاني لعرض الأسئلة المتاحة.</p>
+    <label>السنة الدراسية</label><select id="qbStudentYear"><option value="">اختر السنة الدراسية</option></select>
+    <label>المادة</label><select id="qbStudentPastSubject"><option value="">اختر المادة</option></select>
+    <label>الدور الامتحاني</label><select id="qbStudentSession"><option value="">جميع الأدوار</option></select>
+    <button class="primary" onclick="loadPastYearQuiz()">عرض الأسئلة التقويمية</button>
+    <div id="qbPastStatus" class="status"></div>
+  </div>
+  <div id="qbQuizArea" class="hidden"></div>
+  <div id="qbPageStatus" class="status"></div>
 </section>
 
 <section id="clinicalPage" class="content hidden">
@@ -1677,6 +1705,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <h3>إدارة بنك الأسئلة</h3>
 <p class="muted">أضف أسئلة اختيار من متعدد مع مفتاح إجابة وتفسير محفوظين بشكل خاص لا يظهران للطالب قبل التصحيح.</p>
 <div class="authbox">
+<label>نوع بنك الأسئلة</label><select id="qbBankType" onchange="toggleQuestionBankFields()"><option value="lecture">أسئلة محاضرة</option><option value="past_year">أسئلة تقويمية / سنوات سابقة</option><option value="general">أسئلة عامة</option></select>
+<div id="qbLectureField"><label>المحاضرة المرتبطة</label><select id="qbLecture"><option value="">تحميل المحاضرات...</option></select></div>
+<div id="qbPastFields" class="hidden"><label>السنة الدراسية</label><input id="qbAcademicYear" placeholder="مثال: 2024-2025"><label>الدور الامتحاني</label><select id="qbExamSession"><option value="">غير محدد</option><option value="الدور الأول">الدور الأول</option><option value="الدور الثاني">الدور الثاني</option><option value="الدور الثالث">الدور الثالث</option><option value="تقويمي">تقويمي</option></select><label>مصدر السؤال (اختياري)</label><input id="qbSourceLabel" placeholder="مثال: امتحان نهاية السنة"></div>
 <label>المادة</label><input id="qbSubject" placeholder="مثال: تمريض صحة المجتمع">
 <label>الموضوع</label><input id="qbTopic" placeholder="مثال: الوقاية من قرح الضغط">
 <label>نص السؤال</label><textarea id="qbText" placeholder="اكتب السؤال بوضوح..."></textarea>
@@ -1721,7 +1752,7 @@ const SUPABASE_URL = "https://cfrsjllwbtxzhkthgynp.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_p6DwVPHHcZF6G7MwB4HNRw_o4gF80ps";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 let currentConversation=null;let currentUser=null;let isAdmin=false;
-function show(id,button){const section=document.getElementById(id);if(!section)return;document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));section.classList.remove('hidden');const pageTitles={home:'الرئيسية',chatPage:'المحادثة',adminPage:'لوحة الإدارة',aboutPage:'عن الكلية والمنصة',policyPage:'سياسة الخصوصية وشروط الاستخدام',reviewPage:'مراجعة وأسئلة',questionBankPage:'بنك الأسئلة',clinicalPage:'حالات سريرية',weeklySchedule:'الجداول الأسبوعية',nursingTools:'الأدوات التمريضية',lecturesPage:'المحاضرات الدراسية'};document.getElementById('pageTitle').textContent=pageTitles[id]||section.querySelector('h2')?.textContent||'Nursing Assistant';document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');}
+function show(id,button){const section=document.getElementById(id);if(!section)return;document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));section.classList.remove('hidden');if(id==='questionBankPage')loadQuestionBankPage();const pageTitles={home:'الرئيسية',chatPage:'المحادثة',adminPage:'لوحة الإدارة',aboutPage:'عن الكلية والمنصة',policyPage:'سياسة الخصوصية وشروط الاستخدام',reviewPage:'مراجعة وأسئلة',questionBankPage:'بنك الأسئلة',clinicalPage:'حالات سريرية',weeklySchedule:'الجداول الأسبوعية',nursingTools:'الأدوات التمريضية',lecturesPage:'المحاضرات الدراسية'};document.getElementById('pageTitle').textContent=pageTitles[id]||section.querySelector('h2')?.textContent||'Nursing Assistant';document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');}
 function status(id,msg){document.getElementById(id).textContent=msg||'';}
 async function signup(){const name=document.getElementById('fullName').value.trim(),email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;if(!name||!email||!password){status('authStatus','يرجى إدخال الاسم والبريد وكلمة المرور.');return;}if(password.length<8){status('authStatus','كلمة المرور يجب أن تكون 8 أحرف على الأقل.');return;}status('authStatus','جارٍ إرسال طلب التسجيل...');const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{full_name:name}}});if(error){status('authStatus',error.message);return;}if(data.user && Array.isArray(data.user.identities) && data.user.identities.length===0){status('authStatus','هذا البريد مسجل مسبقاً. سجّل الدخول بدلاً من إنشاء حساب جديد، أو استخدم بريداً آخر غير مستخدم.');return;}if(!data.user){status('authStatus','لم يتم إنشاء الحساب. تحقق من البيانات وحاول مرة أخرى.');return;}if(data.session){await supabaseClient.auth.signOut();}status('authStatus','تم استلام طلبك بنجاح. سيظهر في لوحة الإدارة بانتظار موافقة المشرف. بعد الموافقة يمكنك تسجيل الدخول.');}
 async function login(){const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;if(!email||!password){status('authStatus','أدخل البريد وكلمة المرور.');return;}status('authStatus','جارٍ تسجيل الدخول...');const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error){status('authStatus',error.message);return;}const {data:adminData,error:adminError}=await supabaseClient.rpc('is_admin');const admin=!adminError&&adminData===true;if(!admin){const {data:student,error:studentError}=await supabaseClient.from('students').select('approval_status').eq('id',data.user.id).maybeSingle();if(studentError||!student||student.approval_status!=='approved'){await supabaseClient.auth.signOut();currentUser=null;isAdmin=false;updateAccountUI();status('authStatus',student?.approval_status==='rejected'?'تم رفض طلب التسجيل. راجع إدارة الموقع.':'حسابك بانتظار موافقة المشرف.');return;}}status('authStatus','تم تسجيل الدخول بنجاح.');await refreshSession();}async function sendPasswordReset(){const email=document.getElementById('email').value.trim();if(!email){status('authStatus','أدخل البريد الإلكتروني أولاً.');return;}status('authStatus','جارٍ إرسال رابط استعادة كلمة المرور...');const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/'});if(error){status('authStatus','تعذر إرسال الرابط: '+error.message);return;}status('authStatus','إذا كان البريد مسجلاً، سيصلك رابط استعادة كلمة المرور. افحص الوارد والرسائل غير المرغوب بها.');}
@@ -2039,6 +2070,111 @@ statusEl.textContent='تم إنشاء الحالة السريرية.';
 result.innerHTML=formatReview(data?.reply||'لم تصل إجابة.');
   }
 
+let activeBankQuiz=null;
+function updateBankStudentSubjects(){
+  const group=document.getElementById('qbStudentGroup').value;
+  const select=document.getElementById('qbStudentSubject');
+  const subjects={
+    community:[['community_nursing','تمريض صحة المجتمع'],['epidemiology','علم الوبائيات'],['health_promotion','تعزيز الصحة'],['professional_issues','موضوعات وقضايا مهنية'],['nursing_management','الإدارة والقيادة في التمريض']],
+    mental:[['psychiatric_nursing','تمريض الصحة النفسية'],['critical_care','تمريض الحالات الحرجة'],['psychology','علم النفس']]
+  };
+  select.innerHTML='<option value="">اختر المادة</option>';
+  (subjects[group]||[]).forEach(([value,label])=>{const o=document.createElement('option');o.value=value;o.textContent=label;select.appendChild(o);});
+  document.getElementById('qbStudentLecture').innerHTML='<option value="">اختر المحاضرة</option>';
+}
+async function loadBankLectures(){
+  const group=document.getElementById('qbStudentGroup').value, subject=document.getElementById('qbStudentSubject').value;
+  const select=document.getElementById('qbStudentLecture');select.innerHTML='<option value="">جارٍ تحميل المحاضرات...</option>';
+  if(!group||!subject){select.innerHTML='<option value="">اختر المادة أولاً</option>';return;}
+  const {data,error}=await supabaseClient.from('lectures').select('id,title').eq('group_name',group).eq('subject_name',subject).order('created_at',{ascending:false});
+  select.innerHTML='<option value="">اختر المحاضرة</option>';
+  if(error){status('qbLectureStatus','تعذر تحميل المحاضرات: '+error.message);return;}
+  (data||[]).forEach(l=>{const o=document.createElement('option');o.value=l.id;o.textContent=l.title;select.appendChild(o);});
+  if(!data?.length)status('qbLectureStatus','لا توجد محاضرات مضافة لهذه المادة حالياً.');
+}
+async function loadQuestionBankPage(){
+  const area=document.getElementById('qbQuizArea');area.classList.add('hidden');area.innerHTML='';
+  if(!currentUser){status('qbPageStatus','سجّل الدخول أولاً لاستخدام بنك الأسئلة.');return;}
+  status('qbPageStatus','جارٍ تحميل تصنيفات بنك الأسئلة...');
+  try{
+    const data=await assessmentRequest({action:'student_filters',kind:'question'});
+    const fill=(id,values,placeholder)=>{const s=document.getElementById(id);s.innerHTML='';const first=document.createElement('option');first.value='';first.textContent=placeholder;s.appendChild(first);(values||[]).forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;s.appendChild(o);});};
+    fill('qbStudentYear',data.years,'اختر السنة الدراسية');
+    fill('qbStudentPastSubject',data.subjects,'اختر المادة');
+    fill('qbStudentSession',data.sessions,'جميع الأدوار');
+    status('qbPageStatus','اختر نوع البنك والتصنيف المطلوب لبدء الاختبار.');
+  }catch(e){status('qbPageStatus','تعذر تحميل البنك: '+e.message);}
+}
+async function loadLectureBankQuiz(){
+  if(!currentUser){status('qbLectureStatus','سجّل الدخول أولاً.');return;}
+  const lectureId=document.getElementById('qbStudentLecture').value;
+  if(!lectureId){status('qbLectureStatus','اختر المحاضرة أولاً.');return;}
+  status('qbLectureStatus','جارٍ تحميل أسئلة المحاضرة...');
+  try{const data=await assessmentRequest({action:'student_list',kind:'question',bank_type:'lecture',lecture_id:lectureId});if(!data.items?.length){status('qbLectureStatus','لا توجد أسئلة منشورة لهذه المحاضرة حتى الآن.');return;}const subject=document.getElementById('qbStudentSubject').selectedOptions[0]?.textContent||'';startBankQuiz(data.items,{subject,topic:'أسئلة المحاضرة'});status('qbLectureStatus','');}catch(e){status('qbLectureStatus','تعذر تحميل الأسئلة: '+e.message);}
+}
+async function loadPastYearQuiz(){
+  if(!currentUser){status('qbPastStatus','سجّل الدخول أولاً.');return;}
+  const year=document.getElementById('qbStudentYear').value,subject=document.getElementById('qbStudentPastSubject').value,session=document.getElementById('qbStudentSession').value;
+  if(!year||!subject){status('qbPastStatus','اختر السنة الدراسية والمادة أولاً.');return;}
+  status('qbPastStatus','جارٍ تحميل الأسئلة التقويمية...');
+  try{const data=await assessmentRequest({action:'student_list',kind:'question',bank_type:'past_year',academic_year:year,subject_name:subject,exam_session:session});if(!data.items?.length){status('qbPastStatus','لا توجد أسئلة منشورة وفق هذه الاختيارات.');return;}startBankQuiz(data.items,{subject,topic:year+(session?' — '+session:'')});status('qbPastStatus','');}catch(e){status('qbPastStatus','تعذر تحميل الأسئلة: '+e.message);}
+}
+function startBankQuiz(items,meta){
+  activeBankQuiz={items,meta};
+  const area=document.getElementById('qbQuizArea');area.innerHTML='';area.classList.remove('hidden');
+  const heading=document.createElement('div');heading.className='card';const h=document.createElement('h3');h.textContent='اختبار: '+meta.subject;const p=document.createElement('p');p.className='muted';p.textContent='عدد الأسئلة: '+items.length+' — '+meta.topic+' — لن تظهر الإجابات الصحيحة قبل تسليم الاختبار.';heading.append(h,p);area.appendChild(heading);
+  items.forEach((q,index)=>{
+    const card=document.createElement('div');card.className='card section qb-question';card.dataset.questionId=q.id;
+    const title=document.createElement('h3');title.textContent=(index+1)+'. '+q.question_text;card.appendChild(title);
+    (q.options||[]).forEach(opt=>{const label=document.createElement('label');label.className='qb-option';const radio=document.createElement('input');radio.type='radio';radio.name='qb_'+q.id;radio.value=opt.key;const span=document.createElement('span');span.textContent=opt.key+'. '+opt.text;label.append(radio,span);card.appendChild(label);});
+    area.appendChild(card);
+  });
+  const submit=document.createElement('button');submit.className='primary';submit.textContent='تسليم الاختبار وتصحيح الإجابات';submit.onclick=submitBankQuiz;area.appendChild(submit);
+  const msg=document.createElement('div');msg.id='qbSubmitStatus';msg.className='status';area.appendChild(msg);
+  area.scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function submitBankQuiz(){
+  if(!activeBankQuiz)return;
+  const answers=[];let missing=0;
+  activeBankQuiz.items.forEach(q=>{const selected=document.querySelector('input[name="qb_'+q.id+'"]:checked');if(!selected)missing++;else answers.push({question_id:q.id,selected_option:selected.value});});
+  if(missing){status('qbSubmitStatus','أجب عن جميع الأسئلة قبل التسليم. الأسئلة غير المجابة: '+missing);return;}
+  const button=document.querySelector('#qbQuizArea>button');button.disabled=true;button.textContent='جارٍ التصحيح والحفظ...';status('qbSubmitStatus','');
+  try{
+    const result=await assessmentRequest({action:'submit_quiz',kind:'question',subject_name:activeBankQuiz.meta.subject,topic:activeBankQuiz.meta.topic,answers});
+    renderBankQuizResult(result);
+  }catch(e){status('qbSubmitStatus','تعذر تسليم الاختبار: '+e.message);button.disabled=false;button.textContent='إعادة محاولة التسليم';}
+}
+function renderBankQuizResult(result){
+  const area=document.getElementById('qbQuizArea');area.innerHTML='';
+  const summary=document.createElement('div');summary.className='card qb-result-summary';
+  const h=document.createElement('h3');h.textContent='نتيجة الاختبار';const score=document.createElement('p');score.className='qb-score';score.textContent=result.correct_answers+' من '+result.total_questions+' — '+result.score+'%';const note=document.createElement('p');note.textContent='تم حفظ محاولتك بنجاح. راجع الإجابات والتفسيرات أدناه.';summary.append(h,score,note);area.appendChild(summary);
+  (result.results||[]).forEach((r,index)=>{
+    const card=document.createElement('div');card.className='card section qb-result-item';
+    const q=document.createElement('h3');q.textContent=(index+1)+'. '+r.question_text;
+    const state=document.createElement('p');state.className=r.is_correct?'qb-correct':'qb-wrong';state.textContent=r.is_correct?'إجابة صحيحة':'إجابة غير صحيحة';
+    const chosen=(r.options||[]).find(o=>o.key===r.selected_option),correct=(r.options||[]).find(o=>o.key===r.correct_option);
+    const selected=document.createElement('p');selected.textContent='إجابتك: '+r.selected_option+'. '+(chosen?.text||'');
+    const right=document.createElement('p');right.textContent='الإجابة الصحيحة: '+r.correct_option+'. '+(correct?.text||'');
+    const explanation=document.createElement('p');explanation.textContent='التفسير: '+(r.explanation||'لا يوجد تفسير مضاف لهذا السؤال.');
+    card.append(q,state,selected,right,explanation);area.appendChild(card);
+  });
+  const again=document.createElement('button');again.className='primary';again.textContent='العودة إلى بنك الأسئلة';again.onclick=()=>{area.classList.add('hidden');area.innerHTML='';loadQuestionBankPage();};area.appendChild(again);
+  area.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function toggleQuestionBankFields(){
+  const type=document.getElementById('qbBankType').value;
+  document.getElementById('qbLectureField').classList.toggle('hidden',type!=='lecture');
+  document.getElementById('qbPastFields').classList.toggle('hidden',type!=='past_year');
+}
+async function loadQuestionLectureOptions(){
+  const select=document.getElementById('qbLecture');if(!select)return;
+  select.innerHTML='<option value="">جارٍ تحميل المحاضرات...</option>';
+  const {data,error}=await supabaseClient.from('lectures').select('id,title,subject_name').order('created_at',{ascending:false});
+  select.innerHTML='<option value="">اختر المحاضرة المرتبطة</option>';
+  if(error){select.innerHTML='<option value="">تعذر تحميل المحاضرات</option>';return;}
+  (data||[]).forEach(l=>{const o=document.createElement('option');o.value=l.id;o.textContent=l.title+' — '+(l.subject_name||'');select.appendChild(o);});
+}
+
 async function assessmentRequest(payload){
   const {data,error}=await supabaseClient.functions.invoke('nursing-assessment',{body:payload});
   if(error||data?.error)throw new Error(data?.error||error?.message||'تعذر تنفيذ العملية.');
@@ -2056,9 +2192,9 @@ async function saveQuestionBank(){
   if(optionKeys.indexOf(correct)>lastFilled){status('qbStatus','الإجابة المحددة غير موجودة ضمن الخيارات المكتوبة.');return;}
   status('qbStatus','جارٍ حفظ السؤال...');
   try{
-    await assessmentRequest({action:'save',kind:'question',subject_name:document.getElementById('qbSubject').value,topic:document.getElementById('qbTopic').value,question_text:document.getElementById('qbText').value,options,difficulty:document.getElementById('qbDifficulty').value,correct_option:correct,explanation:document.getElementById('qbExplanation').value,is_active:document.getElementById('qbActive').checked});
+    await assessmentRequest({action:'save',kind:'question',bank_type:document.getElementById('qbBankType').value,lecture_id:document.getElementById('qbLecture').value,academic_year:document.getElementById('qbAcademicYear').value,exam_session:document.getElementById('qbExamSession').value,source_label:document.getElementById('qbSourceLabel').value,subject_name:document.getElementById('qbSubject').value,topic:document.getElementById('qbTopic').value,question_text:document.getElementById('qbText').value,options,difficulty:document.getElementById('qbDifficulty').value,correct_option:correct,explanation:document.getElementById('qbExplanation').value,is_active:document.getElementById('qbActive').checked});
     status('qbStatus','تم حفظ السؤال بنجاح.');
-    ['qbSubject','qbTopic','qbText','qbOptionA','qbOptionB','qbOptionC','qbOptionD','qbExplanation'].forEach(id=>document.getElementById(id).value='');
+    ['qbSubject','qbTopic','qbText','qbOptionA','qbOptionB','qbOptionC','qbOptionD','qbExplanation','qbAcademicYear','qbSourceLabel'].forEach(id=>document.getElementById(id).value='');document.getElementById('qbLecture').value='';document.getElementById('qbExamSession').value='';
     document.getElementById('qbActive').checked=false;
     await loadAssessmentItems('question');
   }catch(e){status('qbStatus','تعذر الحفظ: '+e.message);}
@@ -2104,7 +2240,7 @@ async function loadAssessmentItems(kind){
   }catch(e){target.textContent='تعذر تحميل القائمة: '+e.message;}
 }
 
-async function loadAdmin(){if(!isAdmin){status('adminStatus','غير مصرح لك بالدخول.');return;}status('adminStatus','جارٍ تحميل البيانات...');const {data:pending,error:pendingError}=await supabaseClient.from('students').select('id,full_name,email,created_at').eq('approval_status','pending').order('created_at',{ascending:false});if(pendingError){status('registrationRequestsStatus',pendingError.message);}else{const requests=document.getElementById('registrationRequestsTable');requests.innerHTML='';(pending||[]).forEach(s=>{const tr=document.createElement('tr');const name=document.createElement('td');name.textContent=s.full_name||'—';const mail=document.createElement('td');mail.textContent=s.email||'—';const date=document.createElement('td');date.textContent=s.created_at?new Date(s.created_at).toLocaleString():'';const action=document.createElement('td');const b=document.createElement('button');b.className='primary';b.textContent='قبول الطالب';b.onclick=()=>approveStudent(s.id,b);action.appendChild(b);tr.append(name,mail,date,action);requests.appendChild(tr);});status('registrationRequestsStatus',pending?.length?`عدد الطلبات بانتظار الموافقة: ${pending.length}`:'لا توجد طلبات تسجيل جديدة.');}const {data:students,error}=await supabaseClient.from('students').select('*').order('created_at',{ascending:false});if(error){status('adminStatus',error.message);return;}const st=document.getElementById('studentsTable');st.innerHTML='';(students||[]).forEach(s=>{const tr=document.createElement('tr');const name=document.createElement('td');name.textContent=s.full_name||'—';const email=document.createElement('td');email.textContent=s.email||'—';const date=document.createElement('td');date.textContent=s.created_at?new Date(s.created_at).toLocaleString():'';const action=document.createElement('td');const del=document.createElement('button');del.className='danger';del.textContent='حذف الطالب';del.onclick=()=>adminDeleteStudent(s.id,s.full_name||s.email||'هذا الطالب',del);action.appendChild(del);tr.append(name,email,date,action);st.appendChild(tr);});const {data:convs,error:ce}=await supabaseClient.from('conversations').select('*').order('created_at',{ascending:false});if(ce){status('adminStatus',ce.message);return;}const ct=document.getElementById('conversationsTable');ct.innerHTML='';(convs||[]).forEach(c=>{const tr=document.createElement('tr');const title=document.createElement('td');title.textContent=c.title||'محادثة';const student=document.createElement('td');student.textContent=c.student_id||'';const date=document.createElement('td');date.textContent=c.created_at?new Date(c.created_at).toLocaleString():'';const action=document.createElement('td');const b=document.createElement('button');b.className='primary';b.textContent='عرض الرسائل';b.onclick=()=>adminViewMessages(c.id);action.appendChild(b);tr.append(title,student,date,action);ct.appendChild(tr);});status('adminStatus','تم تحميل البيانات.');await loadAssessmentItems('question');await loadAssessmentItems('scenario');}
+async function loadAdmin(){if(!isAdmin){status('adminStatus','غير مصرح لك بالدخول.');return;}status('adminStatus','جارٍ تحميل البيانات...');const {data:pending,error:pendingError}=await supabaseClient.from('students').select('id,full_name,email,created_at').eq('approval_status','pending').order('created_at',{ascending:false});if(pendingError){status('registrationRequestsStatus',pendingError.message);}else{const requests=document.getElementById('registrationRequestsTable');requests.innerHTML='';(pending||[]).forEach(s=>{const tr=document.createElement('tr');const name=document.createElement('td');name.textContent=s.full_name||'—';const mail=document.createElement('td');mail.textContent=s.email||'—';const date=document.createElement('td');date.textContent=s.created_at?new Date(s.created_at).toLocaleString():'';const action=document.createElement('td');const b=document.createElement('button');b.className='primary';b.textContent='قبول الطالب';b.onclick=()=>approveStudent(s.id,b);action.appendChild(b);tr.append(name,mail,date,action);requests.appendChild(tr);});status('registrationRequestsStatus',pending?.length?`عدد الطلبات بانتظار الموافقة: ${pending.length}`:'لا توجد طلبات تسجيل جديدة.');}const {data:students,error}=await supabaseClient.from('students').select('*').order('created_at',{ascending:false});if(error){status('adminStatus',error.message);return;}const st=document.getElementById('studentsTable');st.innerHTML='';(students||[]).forEach(s=>{const tr=document.createElement('tr');const name=document.createElement('td');name.textContent=s.full_name||'—';const email=document.createElement('td');email.textContent=s.email||'—';const date=document.createElement('td');date.textContent=s.created_at?new Date(s.created_at).toLocaleString():'';const action=document.createElement('td');const del=document.createElement('button');del.className='danger';del.textContent='حذف الطالب';del.onclick=()=>adminDeleteStudent(s.id,s.full_name||s.email||'هذا الطالب',del);action.appendChild(del);tr.append(name,email,date,action);st.appendChild(tr);});const {data:convs,error:ce}=await supabaseClient.from('conversations').select('*').order('created_at',{ascending:false});if(ce){status('adminStatus',ce.message);return;}const ct=document.getElementById('conversationsTable');ct.innerHTML='';(convs||[]).forEach(c=>{const tr=document.createElement('tr');const title=document.createElement('td');title.textContent=c.title||'محادثة';const student=document.createElement('td');student.textContent=c.student_id||'';const date=document.createElement('td');date.textContent=c.created_at?new Date(c.created_at).toLocaleString():'';const action=document.createElement('td');const b=document.createElement('button');b.className='primary';b.textContent='عرض الرسائل';b.onclick=()=>adminViewMessages(c.id);action.appendChild(b);tr.append(title,student,date,action);ct.appendChild(tr);});status('adminStatus','تم تحميل البيانات.');await loadQuestionLectureOptions();toggleQuestionBankFields();await loadAssessmentItems('question');await loadAssessmentItems('scenario');}
 async function approveStudent(studentId,button){if(!isAdmin)return;if(!confirm('هل تريد قبول هذا الطالب والسماح له بتسجيل الدخول؟'))return;button.disabled=true;button.textContent='جارٍ القبول...';const {error}=await supabaseClient.rpc('approve_student',{p_student_id:studentId});if(error){button.disabled=false;button.textContent='قبول الطالب';status('registrationRequestsStatus','تعذر قبول الطالب: '+error.message);return;}status('registrationRequestsStatus','تم قبول الطالب. أصبح بإمكانه تسجيل الدخول.');await loadAdmin();}
 async function adminViewMessages(conversationId){const {data,error}=await supabaseClient.from('messages').select('*').eq('conversation_id',conversationId).order('created_at',{ascending:true});if(error){status('adminStatus',error.message);return;}const tb=document.getElementById('messagesTable');tb.innerHTML='';(data||[]).forEach(m=>{const tr=document.createElement('tr');const role=document.createElement('td');role.textContent=m.role==='assistant'?'المساعد':'الطالب';const content=document.createElement('td');content.textContent=m.content;const date=document.createElement('td');date.textContent=m.created_at?new Date(m.created_at).toLocaleString():'';const action=document.createElement('td');const del=document.createElement('button');del.className='danger';del.textContent='حذف الرسالة';del.onclick=()=>adminDeleteMessage(m.id,del);action.appendChild(del);tr.append(role,content,date,action);tb.appendChild(tr);});}
 async function adminDeleteMessage(messageId,button){if(!isAdmin)return;if(!confirm('هل أنت متأكد من حذف هذه الرسالة نهائياً؟'))return;button.disabled=true;button.textContent='جارٍ الحذف...';const {data,error}=await supabaseClient.functions.invoke('admin-manage',{body:{action:'delete_message',messageId}});if(error||data?.error){button.disabled=false;button.textContent='حذف الرسالة';status('adminStatus','تعذر حذف الرسالة: '+(data?.error||error?.message||'خطأ غير معروف'));return;}status('adminStatus','تم حذف الرسالة بنجاح.');const row=button.closest('tr');if(row)row.remove();}
