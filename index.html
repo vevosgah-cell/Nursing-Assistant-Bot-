@@ -1663,7 +1663,49 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <button id="indexExistingLecturesButton" class="primary" style="margin-top:8px;background:#245d70" onclick="indexExistingLectures()">فهرسة المحاضرات الحالية للمساعد</button>
 <div id="lectureStatus" class="status"></div>
 </div>
-</div><div id="adminStatus" class="status"></div></section>
+</div>
+<div class="section" id="questionBankAdmin">
+<h3>إدارة بنك الأسئلة</h3>
+<p class="muted">أضف أسئلة اختيار من متعدد مع مفتاح إجابة وتفسير محفوظين بشكل خاص لا يظهران للطالب قبل التصحيح.</p>
+<div class="authbox">
+<label>المادة</label><input id="qbSubject" placeholder="مثال: تمريض صحة المجتمع">
+<label>الموضوع</label><input id="qbTopic" placeholder="مثال: الوقاية من قرح الضغط">
+<label>نص السؤال</label><textarea id="qbText" placeholder="اكتب السؤال بوضوح..."></textarea>
+<label>الخيار A</label><input id="qbOptionA" placeholder="نص الخيار الأول">
+<label>الخيار B</label><input id="qbOptionB" placeholder="نص الخيار الثاني">
+<label>الخيار C</label><input id="qbOptionC" placeholder="نص الخيار الثالث (اختياري)">
+<label>الخيار D</label><input id="qbOptionD" placeholder="نص الخيار الرابع (اختياري)">
+<label>الإجابة الصحيحة</label><select id="qbCorrect"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>
+<label>مستوى الصعوبة</label><select id="qbDifficulty"><option value="easy">سهل</option><option value="medium" selected>متوسط</option><option value="hard">متقدم</option></select>
+<label>تفسير الإجابة</label><textarea id="qbExplanation" placeholder="لماذا هذا الخيار هو الصحيح؟"></textarea>
+<label><input type="checkbox" id="qbActive"> نشر السؤال للطلاب مباشرة</label>
+<button class="primary" onclick="saveQuestionBank()">حفظ السؤال</button>
+<div id="qbStatus" class="status"></div>
+</div>
+<div class="actions"><button class="primary" onclick="loadAssessmentItems('question')">تحديث قائمة الأسئلة</button></div>
+<div id="questionBankList"></div>
+</div>
+<div class="section" id="clinicalScenarioAdmin">
+<h3>إدارة الحالات السريرية</h3>
+<p class="muted">أضف حالة تدريبية ومعايير تقييمها. معايير الإجابة تبقى مخفية عن الطالب.</p>
+<div class="authbox">
+<label>المادة</label><input id="scSubject" placeholder="مثال: تمريض الحالات الحرجة">
+<label>الموضوع</label><input id="scTopic" placeholder="مثال: تقييم ضيق التنفس">
+<label>عنوان الحالة</label><input id="scTitle" placeholder="عنوان مختصر للحالة">
+<label>نص الحالة السريرية</label><textarea id="scCase" placeholder="العمر، الشكوى، التاريخ المرضي، العلامات الحيوية، نتائج الفحوصات المتاحة..."></textarea>
+<label>مستوى الصعوبة</label><select id="scDifficulty"><option value="easy">سهل</option><option value="medium" selected>متوسط</option><option value="hard">متقدم</option></select>
+<label>التقييم المتوقع (كل نقطة بسطر)</label><textarea id="scAssessment" placeholder="جمع البيانات الأساسية&#10;تقييم ABCDE"></textarea>
+<label>المشكلات التمريضية ذات الأولوية (كل نقطة بسطر)</label><textarea id="scProblems" placeholder="ضع المشكلات ذات الأولوية"></textarea>
+<label>التدخلات التمريضية المتوقعة (كل نقطة بسطر)</label><textarea id="scInterventions" placeholder="اكتب التدخلات مع الأولوية"></textarea>
+<label>معايير التقييم (كل معيار بسطر)</label><textarea id="scRubric" placeholder="سلامة التقييم الأولي&#10;تحديد الأولويات&#10;اختيار التدخلات المناسبة"></textarea>
+<label><input type="checkbox" id="scActive"> نشر الحالة للطلاب مباشرة</label>
+<button class="primary" onclick="saveClinicalScenario()">حفظ الحالة</button>
+<div id="scStatus" class="status"></div>
+</div>
+<div class="actions"><button class="primary" onclick="loadAssessmentItems('scenario')">تحديث قائمة الحالات</button></div>
+<div id="clinicalScenarioList"></div>
+</div>
+<div id="adminStatus" class="status"></div></section>
 </main></div>
 <script>
 const SUPABASE_URL = "https://cfrsjllwbtxzhkthgynp.supabase.co";
@@ -1987,7 +2029,70 @@ return;
 statusEl.textContent='تم إنشاء الحالة السريرية.';
 result.innerHTML=formatReview(data?.reply||'لم تصل إجابة.');
   }
-async function loadAdmin(){if(!isAdmin){status('adminStatus','غير مصرح لك بالدخول.');return;}status('adminStatus','جارٍ تحميل البيانات...');const {data:pending,error:pendingError}=await supabaseClient.from('students').select('id,full_name,email,created_at').eq('approval_status','pending').order('created_at',{ascending:false});if(pendingError){status('registrationRequestsStatus',pendingError.message);}else{const requests=document.getElementById('registrationRequestsTable');requests.innerHTML='';(pending||[]).forEach(s=>{const tr=document.createElement('tr');const name=document.createElement('td');name.textContent=s.full_name||'—';const mail=document.createElement('td');mail.textContent=s.email||'—';const date=document.createElement('td');date.textContent=s.created_at?new Date(s.created_at).toLocaleString():'';const action=document.createElement('td');const b=document.createElement('button');b.className='primary';b.textContent='قبول الطالب';b.onclick=()=>approveStudent(s.id,b);action.appendChild(b);tr.append(name,mail,date,action);requests.appendChild(tr);});status('registrationRequestsStatus',pending?.length?`عدد الطلبات بانتظار الموافقة: ${pending.length}`:'لا توجد طلبات تسجيل جديدة.');}const {data:students,error}=await supabaseClient.from('students').select('*').order('created_at',{ascending:false});if(error){status('adminStatus',error.message);return;}const st=document.getElementById('studentsTable');st.innerHTML='';(students||[]).forEach(s=>{const tr=document.createElement('tr');const name=document.createElement('td');name.textContent=s.full_name||'—';const email=document.createElement('td');email.textContent=s.email||'—';const date=document.createElement('td');date.textContent=s.created_at?new Date(s.created_at).toLocaleString():'';const action=document.createElement('td');const del=document.createElement('button');del.className='danger';del.textContent='حذف الطالب';del.onclick=()=>adminDeleteStudent(s.id,s.full_name||s.email||'هذا الطالب',del);action.appendChild(del);tr.append(name,email,date,action);st.appendChild(tr);});const {data:convs,error:ce}=await supabaseClient.from('conversations').select('*').order('created_at',{ascending:false});if(ce){status('adminStatus',ce.message);return;}const ct=document.getElementById('conversationsTable');ct.innerHTML='';(convs||[]).forEach(c=>{const tr=document.createElement('tr');const title=document.createElement('td');title.textContent=c.title||'محادثة';const student=document.createElement('td');student.textContent=c.student_id||'';const date=document.createElement('td');date.textContent=c.created_at?new Date(c.created_at).toLocaleString():'';const action=document.createElement('td');const b=document.createElement('button');b.className='primary';b.textContent='عرض الرسائل';b.onclick=()=>adminViewMessages(c.id);action.appendChild(b);tr.append(title,student,date,action);ct.appendChild(tr);});status('adminStatus','تم تحميل البيانات.');}
+
+async function assessmentRequest(payload){
+  const {data,error}=await supabaseClient.functions.invoke('nursing-assessment',{body:payload});
+  if(error||data?.error)throw new Error(data?.error||error?.message||'تعذر تنفيذ العملية.');
+  return data;
+}
+function linesFromField(id){return document.getElementById(id).value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);}
+async function saveQuestionBank(){
+  if(!isAdmin){status('qbStatus','غير مصرح لك.');return;}
+  const values=['A','B','C','D'].map(k=>document.getElementById('qbOption'+k).value.trim()).filter(Boolean);
+  const options=values.map((text)=>({text}));
+  const keys=['A','B','C','D'].filter((k)=>document.getElementById('qbOption'+k).value.trim());
+  const correct=document.getElementById('qbCorrect').value;
+  if(!keys.includes(correct)){status('qbStatus','الإجابة المحددة غير موجودة ضمن الخيارات المكتوبة.');return;}
+  status('qbStatus','جارٍ حفظ السؤال...');
+  try{
+    await assessmentRequest({action:'save',kind:'question',subject_name:document.getElementById('qbSubject').value,topic:document.getElementById('qbTopic').value,question_text:document.getElementById('qbText').value,options,difficulty:document.getElementById('qbDifficulty').value,correct_option:correct,explanation:document.getElementById('qbExplanation').value,is_active:document.getElementById('qbActive').checked});
+    status('qbStatus','تم حفظ السؤال بنجاح.');
+    ['qbSubject','qbTopic','qbText','qbOptionA','qbOptionB','qbOptionC','qbOptionD','qbExplanation'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('qbActive').checked=false;
+    await loadAssessmentItems('question');
+  }catch(e){status('qbStatus','تعذر الحفظ: '+e.message);}
+}
+async function saveClinicalScenario(){
+  if(!isAdmin){status('scStatus','غير مصرح لك.');return;}
+  status('scStatus','جارٍ حفظ الحالة...');
+  try{
+    await assessmentRequest({action:'save',kind:'scenario',subject_name:document.getElementById('scSubject').value,topic:document.getElementById('scTopic').value,title:document.getElementById('scTitle').value,case_text:document.getElementById('scCase').value,difficulty:document.getElementById('scDifficulty').value,expected_assessment:linesFromField('scAssessment'),priority_nursing_problems:linesFromField('scProblems'),expected_interventions:linesFromField('scInterventions'),evaluation_rubric:document.getElementById('scRubric').value,is_active:document.getElementById('scActive').checked});
+    status('scStatus','تم حفظ الحالة السريرية بنجاح.');
+    ['scSubject','scTopic','scTitle','scCase','scAssessment','scProblems','scInterventions','scRubric'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('scActive').checked=false;
+    await loadAssessmentItems('scenario');
+  }catch(e){status('scStatus','تعذر الحفظ: '+e.message);}
+}
+async function loadAssessmentItems(kind){
+  if(!isAdmin)return;
+  const target=document.getElementById(kind==='question'?'questionBankList':'clinicalScenarioList');
+  target.innerHTML='<p class="muted">جارٍ تحميل المحتوى...</p>';
+  try{
+    const data=await assessmentRequest({action:'list',kind});
+    target.innerHTML='';
+    const items=data.items||[];
+    if(!items.length){target.textContent='لا توجد عناصر مضافة حتى الآن.';return;}
+    items.forEach(item=>{
+      const card=document.createElement('div');card.className='card section';
+      const title=document.createElement('h4');title.textContent=kind==='question'?(item.question_text||'سؤال'):(item.title||'حالة سريرية');
+      const meta=document.createElement('p');meta.className='muted';meta.textContent=(item.subject_name||'')+' — '+(item.topic||'')+' — '+({easy:'سهل',medium:'متوسط',hard:'متقدم'}[item.difficulty]||'متوسط');
+      const state=document.createElement('p');state.textContent=item.is_active?'منشور للطلاب':'مسودة غير منشورة';
+      const buttons=document.createElement('div');buttons.className='actions';
+      const toggle=document.createElement('button');toggle.className='primary';toggle.textContent=item.is_active?'إيقاف النشر':'نشر للطلاب';
+      toggle.onclick=async()=>{toggle.disabled=true;try{await assessmentRequest({action:'toggle',kind,id:item.id,is_active:!item.is_active});await loadAssessmentItems(kind);}catch(e){toggle.disabled=false;alert(e.message);}};
+      const del=document.createElement('button');del.className='danger';del.textContent='حذف نهائي';
+      del.onclick=async()=>{if(!confirm('هل تريد حذف هذا العنصر نهائياً؟'))return;del.disabled=true;try{await assessmentRequest({action:'delete',kind,id:item.id});await loadAssessmentItems(kind);}catch(e){del.disabled=false;alert(e.message);}};
+      buttons.append(toggle,del);card.append(title,meta,state,buttons);
+      if(kind==='question'){
+        const opts=document.createElement('p');opts.className='muted';opts.textContent=(item.options||[]).map(o=>o.key+'. '+o.text).join(' | ');card.appendChild(opts);
+      }else{
+        const preview=document.createElement('p');preview.textContent=(item.case_text||'').slice(0,260)+(item.case_text?.length>260?'…':'');card.appendChild(preview);
+      }
+      target.appendChild(card);
+    });
+  }catch(e){target.textContent='تعذر تحميل القائمة: '+e.message;}
+}
+\nasync function loadAdmin(){if(!isAdmin){status('adminStatus','غير مصرح لك بالدخول.');return;}status('adminStatus','جارٍ تحميل البيانات...');const {data:pending,error:pendingError}=await supabaseClient.from('students').select('id,full_name,email,created_at').eq('approval_status','pending').order('created_at',{ascending:false});if(pendingError){status('registrationRequestsStatus',pendingError.message);}else{const requests=document.getElementById('registrationRequestsTable');requests.innerHTML='';(pending||[]).forEach(s=>{const tr=document.createElement('tr');const name=document.createElement('td');name.textContent=s.full_name||'—';const mail=document.createElement('td');mail.textContent=s.email||'—';const date=document.createElement('td');date.textContent=s.created_at?new Date(s.created_at).toLocaleString():'';const action=document.createElement('td');const b=document.createElement('button');b.className='primary';b.textContent='قبول الطالب';b.onclick=()=>approveStudent(s.id,b);action.appendChild(b);tr.append(name,mail,date,action);requests.appendChild(tr);});status('registrationRequestsStatus',pending?.length?`عدد الطلبات بانتظار الموافقة: ${pending.length}`:'لا توجد طلبات تسجيل جديدة.');}const {data:students,error}=await supabaseClient.from('students').select('*').order('created_at',{ascending:false});if(error){status('adminStatus',error.message);return;}const st=document.getElementById('studentsTable');st.innerHTML='';(students||[]).forEach(s=>{const tr=document.createElement('tr');const name=document.createElement('td');name.textContent=s.full_name||'—';const email=document.createElement('td');email.textContent=s.email||'—';const date=document.createElement('td');date.textContent=s.created_at?new Date(s.created_at).toLocaleString():'';const action=document.createElement('td');const del=document.createElement('button');del.className='danger';del.textContent='حذف الطالب';del.onclick=()=>adminDeleteStudent(s.id,s.full_name||s.email||'هذا الطالب',del);action.appendChild(del);tr.append(name,email,date,action);st.appendChild(tr);});const {data:convs,error:ce}=await supabaseClient.from('conversations').select('*').order('created_at',{ascending:false});if(ce){status('adminStatus',ce.message);return;}const ct=document.getElementById('conversationsTable');ct.innerHTML='';(convs||[]).forEach(c=>{const tr=document.createElement('tr');const title=document.createElement('td');title.textContent=c.title||'محادثة';const student=document.createElement('td');student.textContent=c.student_id||'';const date=document.createElement('td');date.textContent=c.created_at?new Date(c.created_at).toLocaleString():'';const action=document.createElement('td');const b=document.createElement('button');b.className='primary';b.textContent='عرض الرسائل';b.onclick=()=>adminViewMessages(c.id);action.appendChild(b);tr.append(title,student,date,action);ct.appendChild(tr);});status('adminStatus','تم تحميل البيانات.');}
 async function approveStudent(studentId,button){if(!isAdmin)return;if(!confirm('هل تريد قبول هذا الطالب والسماح له بتسجيل الدخول؟'))return;button.disabled=true;button.textContent='جارٍ القبول...';const {error}=await supabaseClient.rpc('approve_student',{p_student_id:studentId});if(error){button.disabled=false;button.textContent='قبول الطالب';status('registrationRequestsStatus','تعذر قبول الطالب: '+error.message);return;}status('registrationRequestsStatus','تم قبول الطالب. أصبح بإمكانه تسجيل الدخول.');await loadAdmin();}
 async function adminViewMessages(conversationId){const {data,error}=await supabaseClient.from('messages').select('*').eq('conversation_id',conversationId).order('created_at',{ascending:true});if(error){status('adminStatus',error.message);return;}const tb=document.getElementById('messagesTable');tb.innerHTML='';(data||[]).forEach(m=>{const tr=document.createElement('tr');const role=document.createElement('td');role.textContent=m.role==='assistant'?'المساعد':'الطالب';const content=document.createElement('td');content.textContent=m.content;const date=document.createElement('td');date.textContent=m.created_at?new Date(m.created_at).toLocaleString():'';const action=document.createElement('td');const del=document.createElement('button');del.className='danger';del.textContent='حذف الرسالة';del.onclick=()=>adminDeleteMessage(m.id,del);action.appendChild(del);tr.append(role,content,date,action);tb.appendChild(tr);});}
 async function adminDeleteMessage(messageId,button){if(!isAdmin)return;if(!confirm('هل أنت متأكد من حذف هذه الرسالة نهائياً؟'))return;button.disabled=true;button.textContent='جارٍ الحذف...';const {data,error}=await supabaseClient.functions.invoke('admin-manage',{body:{action:'delete_message',messageId}});if(error||data?.error){button.disabled=false;button.textContent='حذف الرسالة';status('adminStatus','تعذر حذف الرسالة: '+(data?.error||error?.message||'خطأ غير معروف'));return;}status('adminStatus','تم حذف الرسالة بنجاح.');const row=button.closest('tr');if(row)row.remove();}
