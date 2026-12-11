@@ -1672,8 +1672,7 @@ let currentConversation=null;let currentUser=null;let isAdmin=false;
 function show(id,button){const section=document.getElementById(id);if(!section)return;document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));section.classList.remove('hidden');const pageTitles={home:'الرئيسية',chatPage:'المحادثة',adminPage:'لوحة الإدارة',aboutPage:'عن الكلية والمنصة',policyPage:'سياسة الخصوصية وشروط الاستخدام',reviewPage:'مراجعة وأسئلة',clinicalPage:'حالات سريرية',weeklySchedule:'الجداول الأسبوعية',nursingTools:'الأدوات التمريضية',lecturesPage:'المحاضرات الدراسية'};document.getElementById('pageTitle').textContent=pageTitles[id]||section.querySelector('h2')?.textContent||'Nursing Assistant';document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');}
 function status(id,msg){document.getElementById(id).textContent=msg||'';}
 async function signup(){const name=document.getElementById('fullName').value.trim(),email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;if(!name||!email||!password){status('authStatus','يرجى إدخال الاسم والبريد وكلمة المرور.');return;}if(password.length<8){status('authStatus','كلمة المرور يجب أن تكون 8 أحرف على الأقل.');return;}status('authStatus','جارٍ إرسال طلب التسجيل...');const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{full_name:name}}});if(error){status('authStatus',error.message);return;}if(data.user && Array.isArray(data.user.identities) && data.user.identities.length===0){status('authStatus','هذا البريد مسجل مسبقاً. سجّل الدخول بدلاً من إنشاء حساب جديد، أو استخدم بريداً آخر غير مستخدم.');return;}if(!data.user){status('authStatus','لم يتم إنشاء الحساب. تحقق من البيانات وحاول مرة أخرى.');return;}if(data.session){await supabaseClient.auth.signOut();}status('authStatus','تم استلام طلبك بنجاح. سيظهر في لوحة الإدارة بانتظار موافقة المشرف. بعد الموافقة يمكنك تسجيل الدخول.');}
-async function login(){const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;if(!email||!password){status('authStatus','أدخل البريد وكلمة المرور.');return;}status('authStatus','جارٍ تسجيل الدخول...');const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error){status('authStatus',error.message);return;}const {data:student,error:studentError}=await supabaseClient.from('students').select('approval_status').eq('id',data.user.id).maybeSingle();if(studentError||!student||student.approval_status!=='approved'){await supabaseClient.auth.signOut();currentUser=null;isAdmin=false;updateAccountUI();status('authStatus',student?.approval_status==='rejected'?'تم رفض طلب التسجيل. راجع إدارة الموقع.':'حسابك بانتظار موافقة المشرف.');return;}status('authStatus','تم تسجيل الدخول بنجاح.');await refreshSession();}
-async function sendPasswordReset(){const email=document.getElementById('email').value.trim();if(!email){status('authStatus','أدخل البريد الإلكتروني أولاً.');return;}status('authStatus','جارٍ إرسال رابط استعادة كلمة المرور...');const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/'});if(error){status('authStatus','تعذر إرسال الرابط: '+error.message);return;}status('authStatus','إذا كان البريد مسجلاً، سيصلك رابط استعادة كلمة المرور. افحص الوارد والرسائل غير المرغوب بها.');}
+async function login(){const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;if(!email||!password){status('authStatus','أدخل البريد وكلمة المرور.');return;}status('authStatus','جارٍ تسجيل الدخول...');const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error){status('authStatus',error.message);return;}const {data:adminData,error:adminError}=await supabaseClient.rpc('is_admin');const admin=!adminError&&adminData===true;if(!admin){const {data:student,error:studentError}=await supabaseClient.from('students').select('approval_status').eq('id',data.user.id).maybeSingle();if(studentError||!student||student.approval_status!=='approved'){await supabaseClient.auth.signOut();currentUser=null;isAdmin=false;updateAccountUI();status('authStatus',student?.approval_status==='rejected'?'تم رفض طلب التسجيل. راجع إدارة الموقع.':'حسابك بانتظار موافقة المشرف.');return;}}status('authStatus','تم تسجيل الدخول بنجاح.');await refreshSession();}async function sendPasswordReset(){const email=document.getElementById('email').value.trim();if(!email){status('authStatus','أدخل البريد الإلكتروني أولاً.');return;}status('authStatus','جارٍ إرسال رابط استعادة كلمة المرور...');const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/'});if(error){status('authStatus','تعذر إرسال الرابط: '+error.message);return;}status('authStatus','إذا كان البريد مسجلاً، سيصلك رابط استعادة كلمة المرور. افحص الوارد والرسائل غير المرغوب بها.');}
 async function saveNewPassword(){const password=document.getElementById('newPassword').value;if(!password||password.length<8){status('recoveryStatus','كلمة المرور يجب أن تكون 8 أحرف على الأقل.');return;}status('recoveryStatus','جارٍ تحديث كلمة المرور...');const {error}=await supabaseClient.auth.updateUser({password});if(error){status('recoveryStatus','تعذر تحديث كلمة المرور: '+error.message);return;}status('recoveryStatus','تم تحديث كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.');document.getElementById('newPassword').value='';await supabaseClient.auth.signOut();document.getElementById('passwordRecoveryBox').classList.add('hidden');document.getElementById('authbox').classList.remove('hidden');}
 async function logout(){await supabaseClient.auth.signOut();currentUser=null;isAdmin=false;currentConversation=null;updateAccountUI();show('home');status('authStatus','تم تسجيل الخروج.');}
 async function refreshSession(){const {data:{session}}=await supabaseClient.auth.getSession();currentUser=session?.user||null;updateAccountUI();}
@@ -1682,33 +1681,32 @@ async function updateAccountUI(){
   document.getElementById('profileBox').classList.toggle('hidden',!currentUser);
 
   if(currentUser){
-    const {data:student}=await supabaseClient
+    const {data:adminData,error:adminError}=await supabaseClient.rpc('is_admin');
+    isAdmin=!adminError&&adminData===true;
+
+    const {data:student, error:studentError}=await supabaseClient
       .from('students')
       .select('full_name,approval_status')
       .eq('id',currentUser.id)
       .maybeSingle();
 
-    if(student?.approval_status!=='approved'){
+    if(!isAdmin&&(studentError||student?.approval_status!=='approved')){
       await supabaseClient.auth.signOut();
       currentUser=null;isAdmin=false;
       document.getElementById('authbox').classList.remove('hidden');
       document.getElementById('profileBox').classList.add('hidden');
       document.getElementById('adminNav').classList.add('hidden');
-      status('authStatus','حسابك بانتظار موافقة المشرف.');
+      status('authStatus',student?.approval_status==='rejected'?'تم رفض طلب التسجيل. راجع إدارة الموقع.':'حسابك بانتظار موافقة المشرف.');
       return;
     }
 
-    document.getElementById('accountName').textContent='مرحباً '+(student?.full_name||currentUser.email);
+    document.getElementById('accountName').textContent='مرحباً '+(student?.full_name||currentUser.user_metadata?.full_name||currentUser.email);
     document.getElementById('accountEmail').textContent=currentUser.email;
-
-    const {data:adminData,error:adminError}=await supabaseClient
-      .rpc('is_admin');
-
-    isAdmin=!adminError&&adminData===true;
     document.getElementById('adminNav').classList.toggle('hidden',!isAdmin);
 
     await loadConversations();
   }else{
+    isAdmin=false;
     document.getElementById('adminNav').classList.add('hidden');
   }
 }
