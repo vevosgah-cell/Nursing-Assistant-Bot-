@@ -1255,6 +1255,19 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .lecture-explanation ul,.lecture-explanation ol{padding-right:24px}
 .lecture-explanation .md-table-wrap{overflow-x:auto}
 .lecture-explanation.hidden{display:none!important}
+
+
+/* About page: keep information sections in a clean vertical list on wide screens */
+@media(min-width:761px){
+  #aboutPage>.card:not(:first-child):not(:nth-last-child(2)){
+    display:block;
+    width:auto;
+    min-height:0;
+    margin:14px 0;
+    vertical-align:initial;
+  }
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style id="questionBankStyles">
