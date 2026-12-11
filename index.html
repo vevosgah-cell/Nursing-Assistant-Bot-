@@ -1917,10 +1917,14 @@ result.innerHTML=formatReview(data?.reply||'لم تصل إجابة.');
   }
   function formatReview(text){
 const escapeHtml=value=>String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-const inline=value=>escapeHtml(value)
+const inline=value=>{
+let safe=escapeHtml(value)
 .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
 .replace(/\*(.*?)\*/g,'<em>$1</em>')
 .replace(/`([^`]+)`/g,'<code>$1</code>');
+safe=safe.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+return safe;
+};
 const splitCells=line=>line.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(cell=>cell.trim());
 const isTableRow=line=>line.includes('|');
 const isSeparator=line=>splitCells(line).length>1&&splitCells(line).every(cell=>/^:?-{3,}:?$/.test(cell));
