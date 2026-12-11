@@ -134,8 +134,16 @@ body{
   padding:35px;
   overflow:hidden;
   isolation:isolate;
-  background:linear-gradient(115deg,#102d46 0%,#14576b 58%,#238b83 100%);
+  background:#123047 url('welcome-banner.jpg') center/cover no-repeat;
   border-radius:22px;
+}
+.welcome:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  background:linear-gradient(90deg,rgba(10,35,54,.94) 0%,rgba(13,54,70,.78) 48%,rgba(15,70,76,.22) 100%);
+  pointer-events:none;
 }
 
 .welcome-content{
@@ -192,6 +200,7 @@ body{
 }
 
 .welcome-symbol{
+  display:none;
   position:absolute;
   left:25%;
   bottom:-65px;
