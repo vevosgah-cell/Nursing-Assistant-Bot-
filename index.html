@@ -1207,7 +1207,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   <div class="brand-title">Nursing Assistant</div>
   <div class="brand-ar">مساعد التمريض</div>
   <small>كلية التمريض | جامعة الكوت</small>
-</div><nav class="nav"><button class="active" onclick="show('home',this)">الرئيسية</button><button onclick="show('chatPage',this)">المحادثة</button><button onclick="show('questionBankPage',this)">بنك الأسئلة</button><button id="adminNav" class="hidden" onclick="show('adminPage',this);loadAdmin()">لوحة الإدارة</button><button onclick="show('aboutPage',this)">النبذة</button><button onclick="show('policyPage',this)">الخصوصية والشروط</button></nav><div class="muted" style="color:#bdd4df"> مساعد تعليمي لطلبة المرحلة الرابعة</div></aside>
+</div><nav class="nav"><button class="active" onclick="show('home',this)">الرئيسية</button><button onclick="show('chatPage',this)">المحادثة</button><button id="adminNav" class="hidden" onclick="show('adminPage',this);loadAdmin()">لوحة الإدارة</button><button onclick="show('aboutPage',this)">النبذة</button><button onclick="show('policyPage',this)">الخصوصية والشروط</button></nav><div class="muted" style="color:#bdd4df"> مساعد تعليمي لطلبة المرحلة الرابعة</div></aside>
 <main class="main"><header class="top"><h2 id="pageTitle">الرئيسية</h2><span class="tag">نسخة تجريبية بإعداد الطالب: مقتدى عواد </span></header>
 <section id="home" class="content">
 <div class="welcome">
@@ -1227,6 +1227,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <div class="cards">
 <div class="card" onclick="show('lecturesPage')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();show('lecturesPage')}"><h3>شرح المحاضرات</h3><p>اختر المجموعة والمادة والمحاضرة، ثم اطلب شرحها بالتفصيل.</p></div>
 <div class="card" onclick="show('reviewPage')" style="cursor:pointer;"><h3>مراجعة وأسئلة</h3><p>مساعدة في مراجعة المعلومات وصناعة أسئلة تدريبية.</p></div>
+<div class="card" onclick="show('questionBankPage')" style="cursor:pointer;"><h3>بنك الأسئلة</h3><p>أسئلة المحاضرات والأسئلة التقويمية وأسئلة السنوات السابقة.</p></div>
 <div class="card" onclick="show('clinicalPage')" style="cursor:pointer;"><h3>حالات سريرية</h3><p>تدريب تعليمي على الحالات والخطط التمريضية.</p></div><div class="card" onclick="show('weeklySchedule')" style="cursor:pointer;"><h3>الجداول الأسبوعية</h3><p>الوصول إلى الجداول الدراسية الأسبوعية والمحاضرات.</p></div><div class="card" onclick="show('nursingTools')" style="cursor:pointer;"><h3>الأدوات التمريضية</h3><p>حاسبات طبية وأدوات مساعدة في الحسابات والتقييم التمريضي.</p></div>
 </div>
 </section>
